@@ -102,11 +102,15 @@ def _score_candidate(technical: str, result: Mapping[str, Any], nodes: list[Mapp
 
 
 def _blocking_priority(technical: str) -> int:
+    if technical in {"android_device_connection"}:
+        return 10
     if technical in {"anti_bot_risk", "network_http_error", "toolchain_environment"}:
         return 9
+    if technical in {"android_permission_dialog"}:
+        return 8
     if technical in {"playwright_storage_state_context", "auth_expiry"}:
         return 8
-    if technical in {"playwright_route_mock_har"}:
+    if technical in {"playwright_route_mock_har", "android_webview_context_mismatch"}:
         return 7
     if technical in {"playwright_execution_context_destroyed", "playwright_browser_context_closed", "cdp_websocket_disconnected"}:
         return 6
@@ -120,14 +124,20 @@ def _blocking_priority(technical: str) -> int:
 
 
 def _downstream_likelihood(technical: str) -> int:
-    if technical in {"selector_drift", "response_shape_change", "async_hydration_timing"}:
+    if technical in {"selector_drift", "android_locator_not_found", "response_shape_change", "async_hydration_timing"}:
         return 8
+    if technical in {"android_webview_context_mismatch"}:
+        return 5
     if technical in {"network_http_error"}:
         return 4
     return 2
 
 
 def _failure_layer_for(technical: str) -> str:
+    if technical in {"android_device_connection"}:
+        return "environment"
+    if technical in {"android_permission_dialog", "android_webview_context_mismatch", "android_locator_not_found"}:
+        return "android_automation"
     if technical == "anti_bot_risk":
         return "anti_bot_risk"
     if technical in {"network_http_error", "toolchain_environment", "cdp_websocket_disconnected"}:
@@ -163,6 +173,10 @@ def _confidence_from_nodes(category: str, nodes: list[Mapping[str, Any]]) -> flo
 
 def _generic_fix(category: str) -> list[str]:
     fixes = {
+        "android_device_connection": ["restore adb/appium device connectivity before inspecting UI symptoms"],
+        "android_permission_dialog": ["resolve the permission dialog in an authorized test profile before locator repair"],
+        "android_webview_context_mismatch": ["switch to the correct native/WebView context before repairing locators"],
+        "android_locator_not_found": ["dump a fresh UI tree after upstream Android blockers are resolved"],
         "playwright_storage_state_context": ["fix authenticated context before debugging downstream selectors"],
         "selector_drift": ["inspect the current DOM after blockers are resolved"],
         "playwright_route_mock_har": ["register route/HAR mocks before the first matching request"],

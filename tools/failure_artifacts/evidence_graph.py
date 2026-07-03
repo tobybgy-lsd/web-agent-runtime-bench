@@ -52,6 +52,16 @@ def build_evidence_graph(nodes: list[Mapping[str, Any]], candidates: list[Mappin
         add_edge("website_change", "response_shape_change", "likely_causes", "site/API change explains downstream parser/schema symptoms", 0.86)
     if {"playwright_execution_context_destroyed", "selector_drift"} <= categories:
         add_edge("playwright_execution_context_destroyed", "selector_drift", "blocks", "runtime context loss can invalidate downstream locators", 0.82)
+    if {"android_device_connection", "android_permission_dialog"} <= categories:
+        add_edge("android_device_connection", "android_permission_dialog", "blocks", "device connection must be restored before permission-dialog state can be trusted", 0.92)
+    if {"android_device_connection", "android_locator_not_found"} <= categories:
+        add_edge("android_device_connection", "android_locator_not_found", "blocks", "offline or missing device makes locator failures downstream and unreliable", 0.94)
+    if {"android_device_connection", "android_webview_context_mismatch"} <= categories:
+        add_edge("android_device_connection", "android_webview_context_mismatch", "blocks", "device connection failure prevents reliable native/WebView context diagnosis", 0.9)
+    if {"android_permission_dialog", "android_locator_not_found"} <= categories:
+        add_edge("android_permission_dialog", "android_locator_not_found", "blocks", "permission dialog can cover or change the UI tree, making locator failures downstream", 0.9)
+    if {"android_webview_context_mismatch", "android_locator_not_found"} <= categories:
+        add_edge("android_webview_context_mismatch", "android_locator_not_found", "likely_causes", "wrong native/WebView context explains missing element symptoms", 0.88)
 
     if len(categories) > 1 and not edges:
         first = nodes[0]["id"] if nodes else "E1"

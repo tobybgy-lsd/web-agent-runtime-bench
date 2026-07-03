@@ -17,9 +17,9 @@ Quickstart: `python -m pip install agent-failure-doctor`; `git clone https://git
 
 **P98 gate:** passed. P98 master gate passed.
 See [validation/dashboard.md](validation/dashboard.md) for the validation dashboard.
-Current milestone: Agent Failure Doctor v6.0 Mobile Automation Stable Standardization Release.
-Current stable line: v6.0.0.
-Previous stable line: Agent Failure Doctor v5.3 Android Real Device Farm & Business Workflow Operations Pack.
+Current milestone: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
+Current stable line: v6.1.0.
+Previous stable line: Agent Failure Doctor v6.0 Mobile Automation Stable Standardization Release.
 Earlier stable line: Agent Failure Doctor v3.9.0 Local Failure Knowledge Base Pack.
 Earlier stable line: Agent Failure Doctor v4.2.0 Plugin SDK & Adapter Ecosystem Pack.
 Previous P95 stable: v2.4.1.
@@ -32,8 +32,9 @@ Previous P95 stable: v2.4.1.
 
 Optional v6.0 output: sanitized public cases, benchmark reports, adapter reports, Android APK UI evidence reports, Android Pro hardening reports, Android Ops reports, Android authoring reports, Android pilot reports, Android deep diagnostic bundles, Android playbooks, Android device-lab reports, mobile-stability reports, deployment health reports, stability reports, plugin validation reports, evidence-bound reasoning, local web console, and CI/CD gate.
 
-- Current milestone: Agent Failure Doctor v6.0 Mobile Automation Stable Standardization Release
-- Current stable line: v6.0.0
+- Current milestone: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release
+- Current stable line: v6.1.0
+- Previous stable line: Agent Failure Doctor v6.0.0 Mobile Automation Stable Standardization Release
 - Previous stable line: Agent Failure Doctor v5.3.0 Android Real Device Farm & Business Workflow Operations Pack
 - Previous stable line: Agent Failure Doctor v5.2.0 Android APK Production Hardening & Workflow Template Pack
 - Previous stable line: Agent Failure Doctor v5.1.0 Android APK UI Automation Adapter Pack
@@ -54,6 +55,21 @@ Optional v6.0 output: sanitized public cases, benchmark reports, adapter reports
 **Fleet command:** `failure-doctor batch`.
 
 **Core commands:** `diagnose` / `plan` / `verify` / `run`; `android`; `android-pro`; `android-ops`; `android-author`; `android-pilot`; `android-dx`; `android-playbook`; `android-real-pilot`; `android-lab`; `mobile-stability`; `case`; `issue-pack`; `benchmark`; `adapter`; `deploy`; `stability`; `plugin`; `reason` / `root-cause` / `causal-chain`; `agent-bootstrap`; `sanitize` / `adapt`; `ocr-evidence`; `visual-runtime`; `regulated-eval`; `full-chain-eval`; `console`; `ci`; `kb`; `failure-doctor propose-patch`; `failure-doctor batch`.
+
+### v6.1 Composite Diagnosis Runtime Triage
+
+```powershell
+python -m tools.validation.run_android_composite_runtime_triage_validation
+python -m tools.validation.run_p98_master_gate
+```
+
+v6.1 adds Android/APK composite runtime triage for multi-factor failures such
+as device offline plus permission dialog plus locator drift. It ranks primary
+root cause, secondary causes, and downstream symptoms, then emits a repair
+order that fixes device connectivity, permission or WebView context blockers
+before locator repair. The validation gate covers 40 local synthetic cases with
+40/40 primary root cause, secondary ordering, downstream suppression, and repair
+order checks.
 
 ### v6.0 Mobile Automation Stable Standardization
 
@@ -303,9 +319,9 @@ safety, AI handoff, patch proposal previews, visual runtime, OCR/document,
 regulated workflow, batch/fleet, and full-chain reports. See
 [docs/LOCAL_WEB_CONSOLE.md](docs/LOCAL_WEB_CONSOLE.md).
 
-Release tracks: Current stable line: Agent Failure Doctor v6.0.0 Mobile
-Automation Stable Standardization Release; previous stable line: Agent Failure
-Doctor v5.3.0 Android Real Device Farm & Business Workflow Operations Pack; previous P95 stable line:
+Release tracks: Current stable line: Agent Failure Doctor v6.1.0 Composite
+Diagnosis Runtime Triage Release; previous stable line: Agent Failure Doctor
+v6.0.0 Mobile Automation Stable Standardization Release; previous P95 stable line:
 Agent Failure Doctor v2.4.1 P95 Alignment & Missing Tracks Pack.
 
 **Command groups:** diagnosis, repair planning, verification, collection, OCR evidence, visual runtime, patch proposal, fleet batch, and safe sharing.
@@ -390,9 +406,10 @@ trace/cross-framework/training/composite/handoff/batch/sanitize/auto-collector
 
 ## Distribution & Feedback
 
-v6.0.0 is the current stable technical baseline. It keeps the v5.0 Stable API /
-Schema / Plugin ABI baseline and adds the local-only Android mobile automation
-stable line from authoring through device-lab hardening. The v5.3 stable line includes public-safe case intake, sanitized issue packs, local
+v6.1.0 is the current stable technical baseline. It keeps the v5.0 Stable API /
+Schema / Plugin ABI baseline, preserves the local-only Android mobile automation
+stable line, and adds composite runtime triage for primary/secondary/downstream
+failure ordering. The v5.3 stable line includes public-safe case intake, sanitized issue packs, local
 benchmark/regression gates, cross-adapter support, deployment hardening,
 documentation/demo adoption assets, and stable API/schema/plugin ABI checks on
 top of the local Plugin SDK, enterprise governance, hybrid evidence reasoning,
@@ -804,9 +821,9 @@ See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) and [docs/GITHUB_ACTION_USAGE.m
 
 ## Validation Status
 
-Current milestone: Agent Failure Doctor v6.0 Mobile Automation Stable Standardization Release.
+Current milestone: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
 
-Previous stable line: Agent Failure Doctor v5.3 Android Real Device Farm & Business Workflow Operations Pack.
+Previous stable line: Agent Failure Doctor v6.0 Mobile Automation Stable Standardization Release.
 
 - 131 source-ledger records with separated `real_public_issue`, `official_doc_pattern`, and `public_inspired_sanitized` labels
 - 50 traceable real public issue records

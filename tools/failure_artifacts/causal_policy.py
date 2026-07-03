@@ -28,9 +28,7 @@ def determine_secondary_failures(candidates: list[Mapping[str, Any]], graph: Map
         if _should_suppress_downstream(primary, item):
             relationship = "suppressed_downstream"
             item["suppressed_by_primary"] = True
-            item["suppression_reason"] = (
-                "anti_bot_risk is a blocking access layer; inspect this downstream symptom only after a compliant access path succeeds"
-            )
+            item["suppression_reason"] = _suppression_reason(primary, item)
         item["relationship_to_primary"] = relationship
         secondary.append(item)
     return secondary
@@ -49,7 +47,7 @@ def determine_blocking_failure(primary: Mapping[str, Any], secondary: list[Mappi
 def identify_downstream_failures(primary: Mapping[str, Any], secondary: list[Mapping[str, Any]], graph: Mapping[str, Any]) -> list[dict[str, Any]]:
     downstream = []
     for item in secondary:
-        if item.get("relationship_to_primary") in {"downstream", "blocked_by_primary", "suppressed_downstream"} or item.get("downstream_likelihood", 0) >= 5:
+        if item.get("relationship_to_primary") in {"downstream", "suppressed_downstream"} or item.get("downstream_likelihood", 0) >= 5:
             downstream.append(
                 {
                     "technical_category": item.get("technical_category"),
@@ -64,6 +62,24 @@ def identify_downstream_failures(primary: Mapping[str, Any], secondary: list[Map
 
 def build_repair_order(primary: Mapping[str, Any], secondary: list[Mapping[str, Any]], graph: Mapping[str, Any]) -> list[str]:
     technical = str(primary.get("technical_category") or "insufficient_evidence")
+    if technical == "android_device_connection":
+        return [
+            "Restore the Android device/emulator connection and adb/appium session first.",
+            "After the device is online, resolve any permission dialog in an authorized test profile.",
+            "Re-dump the UI tree and repair locator/resource-id drift only after upstream blockers are cleared.",
+        ]
+    if technical == "android_permission_dialog":
+        return [
+            "Resolve the permission dialog in an authorized test profile before changing locators.",
+            "Re-dump the UI tree after permission state changes.",
+            "Repair locator/resource-id drift only if it still reproduces after the dialog is gone.",
+        ]
+    if technical == "android_webview_context_mismatch":
+        return [
+            "Record native and WebView contexts and switch to the expected active context first.",
+            "Re-run the action and dump context-specific UI evidence.",
+            "Repair locators only inside the confirmed active context.",
+        ]
     if technical == "anti_bot_risk":
         return [
             "Confirm authorization and use an official API, authorized export, manual review, or stop automation if access is unclear.",
@@ -93,9 +109,16 @@ def _relationship(candidate: Mapping[str, Any], graph: Mapping[str, Any]) -> str
 
 
 def _should_suppress_downstream(primary: Mapping[str, Any], candidate: Mapping[str, Any]) -> bool:
-    if primary.get("technical_category") != "anti_bot_risk":
-        return False
+    primary_type = primary.get("technical_category")
     technical = str(candidate.get("technical_category") or "")
+    if primary_type == "android_device_connection":
+        return technical in {"android_locator_not_found", "android_webview_context_mismatch"} or int(candidate.get("downstream_likelihood") or 0) >= 8
+    if primary_type == "android_permission_dialog":
+        return technical in {"android_locator_not_found", "selector_drift"}
+    if primary_type == "android_webview_context_mismatch":
+        return technical in {"android_locator_not_found", "selector_drift"}
+    if primary_type != "anti_bot_risk":
+        return False
     if int(candidate.get("downstream_likelihood") or 0) >= 5:
         return True
     return technical in {
@@ -106,6 +129,17 @@ def _should_suppress_downstream(primary: Mapping[str, Any], candidate: Mapping[s
         "playwright_shadow_dom_locator",
         "playwright_frame_locator",
     }
+
+
+def _suppression_reason(primary: Mapping[str, Any], candidate: Mapping[str, Any]) -> str:
+    primary_type = str(primary.get("technical_category") or "")
+    if primary_type == "android_device_connection":
+        return "Android device connectivity is the primary blocker; inspect UI/context/locator symptoms only after the device is online"
+    if primary_type == "android_permission_dialog":
+        return "Android permission dialog blocks or changes the visible UI tree; inspect locator symptoms only after the dialog is resolved"
+    if primary_type == "android_webview_context_mismatch":
+        return "Android native/WebView context mismatch can make valid elements invisible; inspect locator symptoms only after context is corrected"
+    return "anti_bot_risk is a blocking access layer; inspect this downstream symptom only after a compliant access path succeeds"
 
 
 def _blocking_reason(technical: str, graph: Mapping[str, Any]) -> str:

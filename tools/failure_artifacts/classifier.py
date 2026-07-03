@@ -1759,6 +1759,11 @@ def _classify_playwright_service_worker_cache(artifact: Mapping[str, Any], text:
 
 def _classify_selector_drift(artifact: Mapping[str, Any], text: str) -> dict[str, Any] | None:
     observations = artifact.get("observations", {})
+    tool = str(artifact.get("tool") or "").lower()
+    target_type = str(artifact.get("target_type") or "").lower()
+    android_locator_markers = ("nosuchelementexception", "no such element", "locator not found", "resource-id changed", "old id not found")
+    if (tool in {"appium", "uiautomator", "android"} or "android" in target_type) and any(marker in text for marker in android_locator_markers):
+        return None
     missing_selectors = observations.get("missing_selectors", []) if isinstance(observations, Mapping) else []
     selector_markers = ("waiting for selector", "selector timeout", "locator(", "strict mode violation", "element not found")
     found = [marker for marker in selector_markers if marker in text]
@@ -2149,12 +2154,101 @@ def _classify_vlm_agent_failure(artifact: Mapping[str, Any], text: str) -> dict[
     return None
 
 
+def _classify_android_device_connection(artifact: Mapping[str, Any], text: str) -> dict[str, Any] | None:
+    markers = ("device offline", "adb: device offline", "adb device offline", "no devices/emulators found", "adb: no devices", "device not found")
+    found = [marker for marker in markers if marker in text]
+    if not found:
+        return None
+    subtype = "android_device_offline" if any("offline" in marker for marker in found) else "android_device_not_found"
+    return _result(
+        "android_device_connection",
+        0.94,
+        [f"Android device connection marker found: {found[0]}"],
+        [
+            "restore the Android device or emulator connection before changing the flow",
+            "restart adb/appium or recover the device lease, then collect a fresh UI tree",
+            "only inspect permission dialogs or locators after the device is online",
+        ],
+        subtype=subtype,
+        evidence_level="confirmed",
+    )
+
+
+def _classify_android_permission_dialog(artifact: Mapping[str, Any], text: str) -> dict[str, Any] | None:
+    markers = ("permission dialog", "allow permission", "permission denial", "permissioncontroller", "permission_allow_button")
+    found = [marker for marker in markers if marker in text]
+    if not found:
+        return None
+    return _result(
+        "android_permission_dialog",
+        0.91,
+        [f"Android permission dialog marker found: {found[0]}"],
+        [
+            "capture the permission dialog and grant only required permissions in an authorized test profile",
+            "resolve the blocking dialog before repairing locators or assertions",
+            "re-dump the UI tree after the permission state changes",
+        ],
+        subtype="android_permission_dialog_blocked",
+        evidence_level="confirmed",
+    )
+
+
+def _classify_android_webview_context_mismatch(artifact: Mapping[str, Any], text: str) -> dict[str, Any] | None:
+    markers = ("webview context", "native_app context", "context mismatch", "chromedriver context")
+    found = [marker for marker in markers if marker in text]
+    if not found:
+        return None
+    return _result(
+        "android_webview_context_mismatch",
+        0.88,
+        [f"Android context marker found: {found[0]}"],
+        [
+            "record available native and WebView contexts before action replay",
+            "switch context only after the expected WebView is visible and stable",
+            "then inspect locators inside the active context",
+        ],
+        subtype="android_webview_context_mismatch",
+        evidence_level="confirmed",
+    )
+
+
+def _classify_android_locator_not_found(artifact: Mapping[str, Any], text: str) -> dict[str, Any] | None:
+    tool = str(artifact.get("tool") or "").lower()
+    target_type = str(artifact.get("target_type") or "").lower()
+    android_context = tool in {"appium", "uiautomator", "android"} or "android" in target_type or any(
+        marker in text for marker in ("appium", "uiautomator", "resource-id", "permissioncontroller", "webview context", "native_app")
+    )
+    if not android_context:
+        return None
+    markers = ("nosuchelementexception", "no such element", "locator not found", "element not found", "resource-id changed", "old id not found")
+    found = [marker for marker in markers if marker in text]
+    if not found:
+        return None
+    subtype = "android_resource_id_changed" if any("resource-id" in marker or "old id" in marker for marker in found) else "android_locator_not_found"
+    return _result(
+        "android_locator_not_found",
+        0.86,
+        [f"Android locator marker found: {found[0]}"],
+        [
+            "dump a fresh UI tree after upstream blockers are cleared",
+            "prefer resource-id, accessibility-id, text, or stable hierarchy anchors over coordinates",
+            "treat locator repair as downstream when device, permission, or context evidence is present",
+        ],
+        subtype=subtype,
+        evidence_level="confirmed",
+    )
+
+
 CLASSIFIERS = (
     _classify_cross_framework_adapter_hint,
     _classify_runtime_api_missing,
     _classify_header_normalization_evidence_gap,
     _classify_vlm_agent_failure,
     _classify_data_engineering_failure,
+    _classify_android_device_connection,
+    _classify_android_permission_dialog,
+    _classify_android_webview_context_mismatch,
+    _classify_android_locator_not_found,
     _classify_anti_bot_risk,
     _classify_captcha_or_bot_wall,
     _classify_js_bundle_obfuscation,

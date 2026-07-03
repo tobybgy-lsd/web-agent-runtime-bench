@@ -1,7 +1,15 @@
 # Changelog
 
-> Current package stable line: v6.0.0.
+> Current package stable line: v6.1.0.
 > v4.2.0 remains the previous plugin SDK stable release, v4.1.0 remains the previous enterprise governance stable release, and v2.4.1 remains the previous P95 stable release. Ecosystem maturity is tracked separately from P98 controlled maturity.
+
+## v6.1.0
+
+- Added Android/APK composite runtime triage for multi-factor automation failures.
+- Ranked primary root cause, secondary causes, and downstream symptoms for device connection, permission dialog, WebView context, and locator failures.
+- Added Android-specific repair ordering so device, permission, and context blockers are addressed before locator repair.
+- Added a 40-case local validation gate and P98 pillar for `android_composite_runtime_triage`.
+- Preserved the public safety boundary: local synthetic validation only, no external upload, no real-platform access, no private solution leakage, and no unsupported anti-abuse guidance.
 
 ## v6.0.0
 

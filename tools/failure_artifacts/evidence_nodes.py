@@ -43,6 +43,8 @@ def extract_evidence_nodes(artifact: Mapping[str, Any]) -> list[dict[str, Any]]:
 
     error = artifact.get("error") if isinstance(artifact.get("error"), Mapping) else {}
     observations = artifact.get("observations") if isinstance(artifact.get("observations"), Mapping) else {}
+    tool = str(artifact.get("tool") or "").lower()
+    target_type = str(artifact.get("target_type") or "").lower()
     error_text = " ".join([str(error.get("message") or ""), str(error.get("stack") or "")]).lower()
     user_description = str(observations.get("user_description") or "")
     strong_observations = dict(observations)
@@ -79,6 +81,22 @@ def extract_evidence_nodes(artifact: Mapping[str, Any]) -> list[dict[str, Any]]:
 
     if any(marker in text for marker in ("redirected_to_login", "auth_redirect_detected", "/login", "login redirect")):
         add("network_event", "auth redirect/login signal", source="trace_or_log", severity="high", supports=["playwright_storage_state_context", "auth_expiry"])
+
+    if any(marker in strong_text for marker in ("device offline", "adb: device offline", "adb device offline", "no devices/emulators found", "adb: no devices", "device not found")):
+        add("runtime_error", "Android device connection/offline signal", source="adb_or_logcat", severity="high", supports=["android_device_connection"])
+
+    if any(marker in strong_text for marker in ("permission dialog", "allow permission", "permission denial", "permissioncontroller", "permission_allow_button")):
+        add("ui_state", "Android permission dialog blocking signal", source="ui_tree_or_logcat", severity="high", supports=["android_permission_dialog"])
+
+    if any(marker in strong_text for marker in ("webview context", "native_app context", "context mismatch", "chromedriver context")):
+        add("runtime_error", "Android WebView/native context mismatch signal", source="appium_or_logcat", severity="high", supports=["android_webview_context_mismatch"])
+
+    android_context = tool in {"appium", "uiautomator", "android"} or "android" in target_type or any(
+        marker in strong_text for marker in ("appium", "uiautomator", "resource-id", "permissioncontroller", "webview context", "native_app")
+    )
+
+    if android_context and any(marker in strong_text for marker in ("nosuchelementexception", "no such element", "locator not found", "element not found", "resource-id changed", "old id not found")):
+        add("action_failure", "Android locator/resource-id failure", source="appium_or_ui_tree", severity="medium", supports=["android_locator_not_found"])
 
     if any(marker in text for marker in ("timeout waiting for selector", "locator.click", "resolved to 0", "0 elements", "missing selector")) or (
         "timed out" in text and ("selector" in text or "locator" in text)

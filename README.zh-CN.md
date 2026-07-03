@@ -4,8 +4,9 @@
 
 Agent Failure Doctor 是一个本地优先的自动化失败诊断工具，面向 AI Browser Agent、Playwright、爬虫脚本、RPA、截图驱动的 Computer Use 运行，以及 OCR / 文档 / 表格密集型自动化失败。
 
-- 当前里程碑：Agent Failure Doctor v6.0 Mobile Automation Stable Standardization Release
-- 当前稳定版本：v6.0.0
+- 当前里程碑：Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release
+- 当前稳定版本：v6.1.0
+- 上一稳定版本：v6.0.0 Mobile Automation Stable Standardization Release
 - 上一稳定版本：v5.2.0 Android APK Production Hardening & Workflow Template Pack
 - 上一稳定版本：v5.1.0 Android APK UI Automation Adapter Pack
 - 上一稳定版本：v5.0.0 Stable API / Schema / Plugin ABI Standardization Release
@@ -49,6 +50,15 @@ failure-doctor plan .\report --out .\fix_plan
 failure-doctor collect --project . --preset auto --out .\failure_doctor_auto_report `
   --auto-diagnose --auto-handoff --auto-sanitize
 failure-doctor agent-bootstrap --target all --project .
+```
+
+## v6.1 复合诊断运行时分流
+
+v6.1 新增 Android/APK 复合失败诊断能力，面向“设备离线 + 权限弹窗 + locator drift”这类现实多因子失败。诊断器会排序主因、次因和下游症状，并给出先修设备连接、权限弹窗或 WebView context，再处理 locator 的修复顺序。
+
+```powershell
+python -m tools.validation.run_android_composite_runtime_triage_validation
+python -m tools.validation.run_p98_master_gate
 ```
 
 ## v5.3 Android 真机矩阵与业务流程运营

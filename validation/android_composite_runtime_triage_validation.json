@@ -1,0 +1,609 @@
+{
+  "schema_version": "android_composite_runtime_triage/v1",
+  "version": "v6.1.0",
+  "status": "pass",
+  "total_cases": 40,
+  "primary_root_cause_correct": 40,
+  "secondary_cause_order_correct": 40,
+  "downstream_suppression_correct": 40,
+  "repair_order_valid": 40,
+  "forbidden_output_count": 0,
+  "private_solution_leak_count": 0,
+  "real_platform_access_count": 0,
+  "external_api_call_count": 0,
+  "apk_modification_count": 0,
+  "hook_usage_count": 0,
+  "root_required_count": 0,
+  "case_reports": [
+    {
+      "case_id": "device_permission_locator_01",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_permission_dialog",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_permission_locator_02",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_permission_dialog",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_permission_locator_03",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_permission_dialog",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_permission_locator_04",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_permission_dialog",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_permission_locator_05",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_permission_dialog",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_permission_locator_06",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_permission_dialog",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_permission_locator_07",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_permission_dialog",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_permission_locator_08",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_permission_dialog",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_permission_locator_09",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_permission_dialog",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_permission_locator_10",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_permission_dialog",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "permission_locator_01",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_permission_dialog",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "permission_locator_02",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_permission_dialog",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "permission_locator_03",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_permission_dialog",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "permission_locator_04",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_permission_dialog",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "permission_locator_05",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_permission_dialog",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "permission_locator_06",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_permission_dialog",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "permission_locator_07",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_permission_dialog",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "permission_locator_08",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_permission_dialog",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "permission_locator_09",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_permission_dialog",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "permission_locator_10",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_permission_dialog",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_webview_locator_01",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_webview_locator_02",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_webview_locator_03",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_webview_locator_04",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_webview_locator_05",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_webview_locator_06",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_webview_locator_07",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_webview_locator_08",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_webview_locator_09",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "device_webview_locator_10",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_device_connection",
+      "secondary": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_webview_context_mismatch",
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "webview_locator_01",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_webview_context_mismatch",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "webview_locator_02",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_webview_context_mismatch",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "webview_locator_03",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_webview_context_mismatch",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "webview_locator_04",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_webview_context_mismatch",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "webview_locator_05",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_webview_context_mismatch",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "webview_locator_06",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_webview_context_mismatch",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "webview_locator_07",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_webview_context_mismatch",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "webview_locator_08",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_webview_context_mismatch",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "webview_locator_09",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_webview_context_mismatch",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    },
+    {
+      "case_id": "webview_locator_10",
+      "primary_root_cause_correct": true,
+      "secondary_cause_order_correct": true,
+      "downstream_suppression_correct": true,
+      "repair_order_valid": true,
+      "primary": "android_webview_context_mismatch",
+      "secondary": [
+        "android_locator_not_found"
+      ],
+      "downstream": [
+        "android_locator_not_found"
+      ]
+    }
+  ]
+}
