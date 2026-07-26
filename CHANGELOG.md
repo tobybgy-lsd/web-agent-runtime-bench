@@ -1,7 +1,16 @@
 # Changelog
 
-> Current package stable line: v6.1.0.
+> Current package stable line: v6.2.0.
 > v4.2.0 remains the previous plugin SDK stable release, v4.1.0 remains the previous enterprise governance stable release, and v2.4.1 remains the previous P95 stable release. Ecosystem maturity is tracked separately from P98 controlled maturity.
+
+## v6.2.0
+
+- Added a public-safe, local-first RPA Ops console for recorded Web workflows, datasource binding, queueing, evidence review, SOP contracts, and controlled recovery.
+- Added the Web Playwright runner stack with explicit wait, verification, variable, task queue, failure handoff, and evidence contracts.
+- Added truthful browser-backend capability reporting: Playwright remains the deterministic default, while BrowserAct is optional and operational only when its CLI and a local browser are actually configured.
+- Added a narrow BrowserAct session adapter for skill handshake, inventory, named sessions, state, navigation, click, input, screenshots, waits, diagnostics, and explicit session close.
+- Hardened console authentication, CSRF and Origin checks, remote-readiness trust boundaries, process shutdown, empty-flow validation, unknown-action rejection, and button contracts against fake success.
+- Preserved the publication boundary: no real credentials, browser profiles, storage state, device identifiers, production flows, recordings, screenshots, LAN controller configuration, or private runtime evidence are included.
 
 ## v6.1.0
 

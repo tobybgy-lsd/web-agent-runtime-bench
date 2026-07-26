@@ -17,6 +17,26 @@ report/
 reports/
 tmp/
 *.tmp
+*.log
+result.csv
+result.xlsx
+watch_*.lock
+storage_state*.json
+.failure-doctor-console*/
+.tmp_platform_console.*
+failure_doctor.zip
+*.lnk
+
+# RPA private runtime/config
+config.xhs*.yaml
+config.xhs.feishu.generated.yaml
+config.*.generated.yaml
+secrets/
+*.token
+*.secret
+failure_doctor/android_rpa_job/config*.yaml
+android_rpa_job/config*.yaml
+web_rpa_job/config*.yaml
 
 # Private challenge workbench - never publish
 tools/spiderbuf/

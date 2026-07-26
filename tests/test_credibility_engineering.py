@@ -21,7 +21,7 @@ class CredibilityEngineeringTests(unittest.TestCase):
         self.assertIn('trace-doctor = "trace_doctor.cli:main"', pyproject)
 
     def test_console_script_works_after_editable_install(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as tmp:
             venv_dir = Path(tmp) / "venv"
             out_dir = Path(tmp) / "report"
 
@@ -117,4 +117,3 @@ class CredibilityEngineeringTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

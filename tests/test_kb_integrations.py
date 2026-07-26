@@ -67,7 +67,9 @@ class LocalFailureKbIntegrationTests(unittest.TestCase):
             self.assertEqual(run_cli("kb", "import-report", "--kb", str(kb), "--report", str(report)).returncode, 0)
             app = create_console_app(workspace=root / "console", kb=kb)
 
-            status, _headers, body = app.handle("GET", "/api/kb/cases", {}, b"")
+            status, _headers, body = app.handle(
+                "GET", "/api/kb/cases", {"X-Console-Token": app.token}, b""
+            )
             self.assertEqual(status, 200)
             payload = json.loads(body.decode("utf-8"))
             self.assertEqual(payload["status"], "ok")
@@ -88,5 +90,4 @@ class LocalFailureKbIntegrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
 

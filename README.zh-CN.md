@@ -4,8 +4,9 @@
 
 Agent Failure Doctor 是一个本地优先的自动化失败诊断工具，面向 AI Browser Agent、Playwright、爬虫脚本、RPA、截图驱动的 Computer Use 运行，以及 OCR / 文档 / 表格密集型自动化失败。
 
-- 当前里程碑：Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release
-- 当前稳定版本：v6.1.0
+- 当前里程碑：Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release
+- 当前稳定版本：v6.2.0
+- 上一稳定版本：v6.1.0 Composite Diagnosis Runtime Triage Release
 - 上一稳定版本：v6.0.0 Mobile Automation Stable Standardization Release
 - 上一稳定版本：v5.2.0 Android APK Production Hardening & Workflow Template Pack
 - 上一稳定版本：v5.1.0 Android APK UI Automation Adapter Pack
@@ -51,6 +52,10 @@ failure-doctor collect --project . --preset auto --out .\failure_doctor_auto_rep
   --auto-diagnose --auto-handoff --auto-sanitize
 failure-doctor agent-bootstrap --target all --project .
 ```
+
+## v6.2 本地 RPA 运维控制台与浏览器后端
+
+v6.2 新增公开安全的本地 RPA Ops 控制台、Web Playwright Runner、数据源与队列契约、证据与 SOP、受控恢复，以及真实能力检测的浏览器后端。Playwright 仍是默认执行器；BrowserAct 仅在 CLI 和本地浏览器均真实可用时显示为可运行。真实账号、飞书密钥、浏览器登录态、设备 ID、生产流程、录屏证据和局域网配置不进入公开发布包。
 
 ## v6.1 复合诊断运行时分流
 
@@ -193,4 +198,3 @@ Agent Failure Doctor 不是：
 - 凭据提取器
 
 项目默认只处理本地、脱敏、授权的失败证据。公开仓库和 PyPI 包不包含本地私有训练题、solver、FLAG、hook、VMP、challenge pass、轨迹生成或隐身配方。
-

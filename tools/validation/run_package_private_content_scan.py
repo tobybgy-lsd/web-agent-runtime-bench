@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -27,6 +28,49 @@ PRIVATE_MARKERS = [
     "private training " + "solution",
 ]
 
+PRIVATE_PATH_MARKERS = [
+    "storage_state",
+    "config.xhs",
+    "config.generated",
+    "config.xhs.feishu.generated",
+    "/secrets/",
+    "\\secrets\\",
+    ".failure-doctor-console",
+    "recording_sessions/",
+    "ops_state/",
+]
+
+SENSITIVE_ASSIGNMENT_PATTERNS = [
+    re.compile(
+        r"(?i)(?:app_secret|api_key|access_token|refresh_token|password)"
+        r"\s*[:=]\s*[\"'](?![^\"']*(?:example|placeholder|dummy|test|xxx))"
+        r"[A-Za-z0-9_./+=-]{24,}[\"']"
+    ),
+]
+
+
+def _scan_text(archive: Path, name: str, data: str) -> list[dict[str, str]]:
+    hits: list[dict[str, str]] = []
+    for marker in PRIVATE_MARKERS:
+        if marker.lower() in data.lower():
+            hits.append({"archive": archive.name, "path": name, "marker": marker})
+            return hits
+    for pattern in SENSITIVE_ASSIGNMENT_PATTERNS:
+        if pattern.search(data):
+            hits.append({"archive": archive.name, "path": name, "marker": "credential_assignment"})
+            return hits
+    return hits
+
+
+def _scan_path(archive: Path, name: str) -> list[dict[str, str]]:
+    normalized = name.replace("\\", "/").lower()
+    markers = [*PRIVATE_MARKERS, *PRIVATE_PATH_MARKERS]
+    return [
+        {"archive": archive.name, "path": name, "marker": "path"}
+        for marker in markers
+        if marker.replace("\\", "/").lower() in normalized
+    ][:1]
+
 
 def scan_archive(path: Path) -> list[dict[str, str]]:
     hits: list[dict[str, str]] = []
@@ -36,15 +80,10 @@ def scan_archive(path: Path) -> list[dict[str, str]]:
             with zipfile.ZipFile(path) as zf:
                 names = zf.namelist()
                 for name in names:
-                    lower_name = name.lower()
-                    if any(marker.lower() in lower_name for marker in PRIVATE_MARKERS):
-                        hits.append({"archive": path.name, "path": name, "marker": "path"})
+                    hits.extend(_scan_path(path, name))
                     if name.endswith((".py", ".md", ".txt", ".json", ".yml", ".yaml")):
                         data = zf.read(name)[:500_000].decode("utf-8", errors="replace")
-                        for marker in PRIVATE_MARKERS:
-                            if marker.lower() in data.lower():
-                                hits.append({"archive": path.name, "path": name, "marker": marker})
-                                break
+                        hits.extend(_scan_text(path, name, data))
         except zipfile.BadZipFile:
             # sdist tarballs are handled by tarfile below.
             import tarfile
@@ -52,17 +91,13 @@ def scan_archive(path: Path) -> list[dict[str, str]]:
             with tarfile.open(path) as tf:
                 for member in tf.getmembers():
                     name = member.name
-                    if any(marker.lower() in name.lower() for marker in PRIVATE_MARKERS):
-                        hits.append({"archive": path.name, "path": name, "marker": "path"})
+                    hits.extend(_scan_path(path, name))
                     if member.isfile() and name.endswith((".py", ".md", ".txt", ".json", ".yml", ".yaml")):
                         fh = tf.extractfile(member)
                         if fh is None:
                             continue
                         data = fh.read(500_000).decode("utf-8", errors="replace")
-                        for marker in PRIVATE_MARKERS:
-                            if marker.lower() in data.lower():
-                                hits.append({"archive": path.name, "path": name, "marker": marker})
-                                break
+                        hits.extend(_scan_text(path, name, data))
     return hits
 
 
@@ -72,7 +107,7 @@ def main() -> int:
     for archive in archives:
         hits.extend(scan_archive(archive))
     payload = {
-        "version": "v6.1.0",
+        "version": "v6.2.0",
         "status": "pass" if not hits else "fail",
         "archives_scanned": [archive.name for archive in archives],
         "private_content_found": len(hits),
