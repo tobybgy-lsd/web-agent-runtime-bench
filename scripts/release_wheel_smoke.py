@@ -8,7 +8,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 
-EXPECTED_VERSION = "6.3.1"
+EXPECTED_VERSION = "6.3.2"
 
 
 def run_cli(*args: str, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import unittest
+import sys
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +34,12 @@ class ReleaseWorkflowHygieneTests(unittest.TestCase):
         self.assertIn("release:\n    types: [published]", workflow)
         self.assertNotIn("tags:", workflow)
         self.assertNotIn("skip-existing", workflow)
+        self.assertIn("tag:\n        description:", workflow)
+        self.assertIn("required: true", workflow)
+        self.assertIn("Validate release identity", workflow)
+        self.assertIn("validate_release_identity.py --tag", workflow)
+        self.assertIn('gh release view "$RELEASE_TAG"', workflow)
+        self.assertIn("ref: ${{ github.event_name == 'release'", workflow)
         for gate in (
             "Install source package for tests",
             "Source test gate",
@@ -53,19 +61,34 @@ class ReleaseWorkflowHygieneTests(unittest.TestCase):
         smoke_text = smoke.read_text(encoding="utf-8")
         for command in ('"doctor"', '"diagnose"', '"heal"', '"bench"'):
             self.assertIn(command, smoke_text)
-        self.assertIn('EXPECTED_VERSION = "6.3.1"', smoke_text)
+        self.assertIn('EXPECTED_VERSION = "6.3.2"', smoke_text)
         self.assertIn('heal_report.get("status") != "verified"', smoke_text)
 
     def test_release_documents_match_the_stable_line(self) -> None:
         dashboard = (ROOT / "validation" / "dashboard.md").read_text(encoding="utf-8")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        release_notes = ROOT / "docs" / "RELEASE_NOTES_v6.3.1.md"
+        release_notes = ROOT / "docs" / "RELEASE_NOTES_v6.3.2.md"
 
-        self.assertIn("v6.3.1 is the current controlled-maturity stable line", dashboard)
-        self.assertIn("Current package stable line: v6.3.1", changelog)
-        self.assertIn("## v6.3.1", changelog)
+        self.assertIn("v6.3.2 is the current controlled-maturity stable line", dashboard)
+        self.assertIn("Current package stable line: v6.3.2", changelog)
+        self.assertIn("## v6.3.2", changelog)
         self.assertTrue(release_notes.exists())
-        self.assertIn("Verified Repair", release_notes.read_text(encoding="utf-8"))
+        self.assertIn("Release Identity Patch", release_notes.read_text(encoding="utf-8"))
+
+    @unittest.skipUnless(sys.version_info >= (3, 11), "release validator uses Python 3.11 tomllib")
+    @patch("scripts.validate_release_identity.subprocess.run")
+    def test_release_identity_requires_tagged_head_and_matching_version(self, run) -> None:
+        from scripts.validate_release_identity import validate_release_identity
+
+        run.return_value.stdout = "v6.3.2\n"
+        self.assertEqual(validate_release_identity("v6.3.2", ROOT), "6.3.2")
+
+        run.return_value.stdout = "v6.3.0\n"
+        with self.assertRaisesRegex(ValueError, "not tagged"):
+            validate_release_identity("v6.3.2", ROOT)
+
+        with self.assertRaisesRegex(ValueError, "vMAJOR.MINOR.PATCH"):
+            validate_release_identity("main", ROOT)
 
 
 if __name__ == "__main__":

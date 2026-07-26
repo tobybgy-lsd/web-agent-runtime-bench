@@ -97,8 +97,8 @@ class V43CaseBenchmarkProgramTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
         gate = json.loads((ROOT / "validation" / "p98_master_gate.json").read_text(encoding="utf-8"))
-        self.assertEqual(gate["version"], "v6.3.1")
-        self.assertEqual(gate["current_stable_line"], "v6.3.1")
+        self.assertEqual(gate["version"], "v6.3.2")
+        self.assertEqual(gate["current_stable_line"], "v6.3.2")
         self.assertEqual(gate["previous_stable_line"], "v6.2.0")
         self.assertEqual(gate["pillars"]["real_user_case_program"]["status"], "pass")
         self.assertEqual(gate["pillars"]["public_benchmark_pack"]["status"], "pass")
