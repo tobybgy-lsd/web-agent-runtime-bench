@@ -12,18 +12,18 @@ class ReleaseAlignmentPackTests(unittest.TestCase):
         opening = readme[:2200]
 
         self.assertIn("Current milestone: Agent Failure Doctor v6.3 Lite UX & Bench Core Release", opening)
+        self.assertIn("Unreleased focus: verified Playwright locator repair", opening)
         self.assertIn("Earlier stable line: Agent Failure Doctor v3.9.0", opening)
         self.assertIn("P98 gate:", opening)
         self.assertNotIn("Current milestone: v0.8", opening)
         for phrase in (
             "failure-doctor diagnose",
-            "`diagnose` / `plan` / `verify` / `run`",
-            "`sanitize` / `adapt`",
-            "failure-doctor agent-bootstrap",
-            "`failure-doctor propose-patch`",
-            "`failure-doctor batch`",
-            "diagnose -> plan -> AI handoff / patch proposal",
-            "-> verify -> sanitize/share",
+            "failure-doctor heal",
+            "--old-locator",
+            "--new-locator",
+            "--test-command",
+            "failed_rolled_back",
+            "never marks",
         ):
             self.assertIn(phrase, opening)
 

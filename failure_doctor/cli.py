@@ -49,6 +49,7 @@ from failure_doctor.lan_worker.cli import add_worker_parser, handle_worker
 from failure_doctor.deploy.cli import add_deploy_parser, handle_deploy
 from failure_doctor.stability.cli import add_stability_parser, handle_stability
 from failure_doctor.lite import capability_report, default_benchmark_output, print_capability_report
+from failure_doctor.heal import HealBlocked, execute_verified_locator_repair
 from failure_doctor.visual_runtime.adapter import adapt_visual_artifacts
 from failure_doctor.visual_runtime.compare import compare_visual_runs
 from failure_doctor.visual_runtime.loader import load_visual_run, validate_visual_run
@@ -90,6 +91,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(raw_args)
     if args.command == "diagnose":
         return diagnose_inputs(args)
+    if args.command == "heal":
+        return heal_inputs(args)
     if args.command == "plan":
         return plan_from_report(args)
     if args.command == "verify":
@@ -216,6 +219,33 @@ def build_parser() -> argparse.ArgumentParser:
     diagnose.add_argument("--plugin", default=None, help="Optional enabled diagnosis-rule plugin id")
     diagnose.add_argument("--plugins", default=".failure-doctor-plugins", help="Plugin workspace")
     diagnose.add_argument("--adapter", default=None, choices=["android-apk"], help="Optional specialized evidence adapter")
+    heal = sub.add_parser(
+        "heal",
+        help="Apply one scoped Playwright locator repair and prove it by rerunning a real command",
+    )
+    heal.add_argument("input", help="Failure artifact or existing diagnosis report directory")
+    heal.add_argument("--project", required=True, help="Authorized Playwright project directory")
+    heal.add_argument("--old-locator", required=True, help="Exact stale locator text in source")
+    heal.add_argument("--new-locator", required=True, help="Exact replacement locator text")
+    heal.add_argument("--target", default=None, help="Optional source file relative to project")
+    heal.add_argument("--out", required=True, help="Output directory for backup and verification evidence")
+    heal.add_argument("--dry-run", action="store_true", help="Write the proposed patch without changing source")
+    heal.add_argument(
+        "--allow-dirty-target",
+        action="store_true",
+        help="Allow modifying a source file that already has uncommitted changes",
+    )
+    heal.add_argument(
+        "--keep-failed-patch",
+        action="store_true",
+        help="Keep the patch when verification fails instead of restoring the backup",
+    )
+    heal.add_argument(
+        "--test-command",
+        nargs=argparse.REMAINDER,
+        required=True,
+        help="Real command and its arguments, for example --test-command npx playwright test tests/cart.spec.ts",
+    )
     plan = sub.add_parser("plan", help="Generate a fix plan from a diagnosis report directory")
     plan.add_argument("report", help="Path to a report directory containing diagnosis.json")
     plan.add_argument("--out", required=True, help="Output fix plan directory")
@@ -477,12 +507,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 def print_lite_help() -> None:
     print(
-        """usage: failure-doctor {diagnose,bench,console,doctor,advanced} ...
+        """usage: failure-doctor {diagnose,heal,bench,console,doctor,advanced} ...
 
 Local-first Web Agent benchmark and failure diagnosis.
 
 quick commands:
   diagnose   Diagnose a trace, log, screenshot, or failure directory
+  heal       Patch one Playwright locator, rerun, and keep it only when verified
   bench      Run the built-in evidence-based Web Agent benchmark
   console    Open the local Web console
   doctor     Check optional capability profiles without network access
@@ -491,6 +522,51 @@ quick commands:
 Run `failure-doctor <command> --help` for command options.
 """
     )
+
+
+def heal_inputs(args: argparse.Namespace) -> int:
+    out_dir = Path(args.out)
+    input_path = Path(args.input)
+    before_report = out_dir / "before_report"
+    try:
+        has_existing_diagnosis = input_path.is_dir() and (input_path / "diagnosis.json").is_file()
+        if has_existing_diagnosis:
+            diagnosis = _load_report_diagnosis(input_path)
+        else:
+            diagnose_args = argparse.Namespace(
+                input=str(input_path),
+                out=str(before_report),
+                run_id=None,
+                kb=None,
+                hybrid_reasoning=False,
+                reasoner="mock_reasoner",
+                plugin=None,
+                plugins=".failure-doctor-plugins",
+                adapter=None,
+            )
+            if diagnose_inputs(diagnose_args) != 0:
+                return 2
+            diagnosis = _load_report_diagnosis(before_report)
+        report = execute_verified_locator_repair(
+            project=Path(args.project),
+            diagnosis=diagnosis,
+            old_locator=str(args.old_locator),
+            new_locator=str(args.new_locator),
+            target=Path(args.target) if args.target else None,
+            test_command=list(args.test_command),
+            out_dir=out_dir,
+            dry_run=bool(args.dry_run),
+            allow_dirty_target=bool(args.allow_dirty_target),
+            keep_failed_patch=bool(args.keep_failed_patch),
+        )
+    except (HealBlocked, FileNotFoundError, OSError, ValueError) as exc:
+        print(f"Heal blocked: {exc}")
+        return 2
+    print("Failure Doctor Verified Repair")
+    print(f"Status: {report.get('status')}")
+    print(f"Verified: {str(bool(report.get('verified'))).lower()}")
+    print(f"Output: {out_dir}")
+    return 0 if report.get("verified") or report.get("status") == "planned" else 1
 
 
 def diagnose_inputs(args: argparse.Namespace) -> int:

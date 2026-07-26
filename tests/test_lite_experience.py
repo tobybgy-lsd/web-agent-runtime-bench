@@ -27,7 +27,7 @@ class LiteCliTests(unittest.TestCase):
         )
 
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("{diagnose,bench,console,doctor,advanced}", result.stdout)
+        self.assertIn("{diagnose,heal,bench,console,doctor,advanced}", result.stdout)
         self.assertNotIn("android-real-pilot", result.stdout)
 
     def test_advanced_help_keeps_legacy_commands(self) -> None:

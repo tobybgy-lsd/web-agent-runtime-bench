@@ -1,6 +1,27 @@
-﻿# Agent Failure Doctor 中文文档
+# Agent Failure Doctor 中文文档
 
 [English documentation](README.md)
+
+## 这个项目现在只突出两件事
+
+1. 把 Playwright 的 trace、日志、截图或失败目录整理成有证据的诊断报告。
+2. 对一个明确的失效定位器做最小修改，真实重跑同一条测试命令；只有重跑通过才保留修改。
+
+```powershell
+failure-doctor diagnose .\test-results\failed-case --out .\report
+
+failure-doctor heal .\test-results\failed-case `
+  --project . `
+  --target tests\checkout.spec.ts `
+  --old-locator "button.old-submit" `
+  --new-locator "button[data-testid=submit]" `
+  --out .\heal-report `
+  --test-command npx playwright test tests\checkout.spec.ts
+```
+
+`heal` 会保存原文件、补丁、命令日志和退出码。重跑失败默认自动回滚；定位器
+出现在多个文件、目标文件已有未提交修改、错误类型不属于定位器问题时会直接
+阻断，不会显示假成功。详见 [修复验证契约](docs/VERIFIED_HEAL.md)。
 
 ## v6.3 快速入口
 
@@ -9,12 +30,14 @@
 ```powershell
 python -m pip install agent-failure-doctor
 failure-doctor doctor
+failure-doctor diagnose .\examples\failed_runs\proxy_network_error --out .\report
+failure-doctor heal --help
 failure-doctor bench
 failure-doctor console
 ```
 
-默认 CLI 只突出 `diagnose`、`bench`、`console`、`doctor` 和 `advanced`
-五个入口。原有完整命令没有删除，可通过 `failure-doctor advanced` 查看，
+默认 CLI 只突出 `diagnose`、`heal`、`bench`、`console`、`doctor` 和 `advanced`
+六个入口。原有完整命令没有删除，可通过 `failure-doctor advanced` 查看，
 也仍可直接调用原命令。
 
 Web、Android、PaddleOCR 和企业集成按运行机器选装：

@@ -101,17 +101,17 @@ class PublicReleaseCleanupTests(unittest.TestCase):
 
     def test_readme_is_english_first_with_badges_and_links(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        top = readme[:2200]
+        top = readme[:2400]
         for phrase in (
             "[中文文档](README.zh-CN.md)",
             "![CI]",
             "![License: MIT]",
             "![Python 3.10+]",
-            "Local-first failure diagnosis",
+            "Diagnose Playwright failures locally",
             "python -m pip install agent-failure-doctor",
             "failure-doctor diagnose .\\examples\\failed_runs\\proxy_network_error --out .\\report",
-            "Plugin SDK & Adapter Ecosystem Pack",
-            "GitHub issue draft",
+            "verified Playwright locator repair",
+            "never marks",
             "See [validation/dashboard.md](validation/dashboard.md)",
         ):
             self.assertIn(phrase, top)
