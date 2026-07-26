@@ -33,6 +33,7 @@ class ReleaseWorkflowHygieneTests(unittest.TestCase):
         self.assertNotIn("tags:", workflow)
         self.assertNotIn("skip-existing", workflow)
         for gate in (
+            "Install source package for tests",
             "Source test gate",
             "Build package",
             "Check package metadata",
@@ -42,6 +43,10 @@ class ReleaseWorkflowHygieneTests(unittest.TestCase):
             "Publish to PyPI",
         ):
             self.assertIn(gate, workflow)
+        self.assertLess(
+            workflow.index("Install source package for tests"),
+            workflow.index("Source test gate"),
+        )
 
         smoke = ROOT / "scripts" / "release_wheel_smoke.py"
         self.assertTrue(smoke.exists())
