@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "worker": {
+    "state_file": "D:/RpaWorker/private/worker.json",
+    "evidence_root": "D:/RpaWorker/evidence",
+    "poll_interval_seconds": 3,
+    "lease_ttl_seconds": 30
+  },
+  "adapters": [
+    {
+      "task_type": "company.master",
+      "factory": "company_rpa.worker_adapter:create_adapter",
+      "work_directory": "D:/CompanyRpa",
+      "evidence_root": "D:/RpaWorker/evidence/company-master",
+      "required_files": ["master.py"],
+      "required_env": ["COMPANY_RPA_PROFILE"],
+      "secret_env": {
+        "local_credential": "COMPANY_RPA_CREDENTIAL"
+      },
+      "settings": {
+        "mode": "production",
+        "graceful_stop_seconds": 30
+      },
+      "poll_interval_seconds": 1
+    }
+  ]
+}

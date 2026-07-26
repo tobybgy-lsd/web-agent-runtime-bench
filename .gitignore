@@ -23,6 +23,7 @@ result.xlsx
 watch_*.lock
 storage_state*.json
 .failure-doctor-console*/
+.failure-doctor-worker*.json
 .tmp_platform_console.*
 failure_doctor.zip
 *.lnk

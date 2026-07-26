@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import time
 from pathlib import Path
 from typing import Any
 
@@ -8,6 +9,7 @@ from .devices import doctor_report, list_devices
 from .diagnosis import write_android_diagnosis
 from .flow import validate_flow_file
 from .flow_runner import run_flow_file
+from .mirror import ScrcpySidecar, stop_process
 from .normalizer import normalize_android_input
 from .replay import replay_run_report
 from .report import write_android_report
@@ -65,6 +67,19 @@ def add_android_parser(sub: Any) -> None:
     export = android_sub.add_parser("export-report", help="Export a compact Android report JSON/Markdown pair")
     export.add_argument("input")
     export.add_argument("--out", required=True)
+
+    mirror_check = android_sub.add_parser("mirror-check", help="Check the local scrcpy realtime mirror dependency")
+    _add_mirror_options(mirror_check)
+    mirror_check.add_argument("--out", default=None)
+
+    mirror_start = android_sub.add_parser("mirror-start", help="Open a realtime scrcpy window for an authorized device")
+    _add_mirror_options(mirror_start)
+
+    record = android_sub.add_parser("record-screen", help="Record Android screen evidence with scrcpy")
+    _add_mirror_options(record)
+    record.add_argument("--output", default=None, help="Optional MP4 output path")
+    record.add_argument("--duration", type=float, default=10.0, help="Recording duration in seconds")
+    record.add_argument("--no-display", action="store_true", help="Record without opening a mirror window")
 
 
 def handle_android(args: Any) -> int:
@@ -131,6 +146,40 @@ def handle_android(args: Any) -> int:
         write_android_report(payload, Path(args.out), "android_export_report")
         print("Android report exported")
         return 0
+    if command == "mirror-check":
+        payload = _mirror_from_args(args).check()
+        _maybe_write(payload, args.out, "android_mirror_check")
+        print(json.dumps(payload, ensure_ascii=False))
+        return 0 if payload.get("status") == "ready" else 2
+    if command == "mirror-start":
+        metadata, process = _mirror_from_args(args).start_mirror(args.serial)
+        time.sleep(0.35)
+        returncode = process.poll()
+        payload = metadata.as_dict()
+        payload["status"] = "started" if returncode is None else "failed"
+        payload["returncode"] = returncode
+        print(json.dumps(payload, ensure_ascii=False))
+        return 0 if returncode is None else 2
+    if command == "record-screen":
+        if args.duration <= 0:
+            print(json.dumps({"status": "failed", "message": "duration must be greater than zero"}))
+            return 2
+        metadata, process = _mirror_from_args(args).start_record(
+            args.serial,
+            args.output,
+            no_display=args.no_display,
+        )
+        try:
+            time.sleep(args.duration)
+        finally:
+            stopped = stop_process(process)
+        payload = metadata.as_dict()
+        payload.update(stopped)
+        record_path = Path(metadata.record_path or "")
+        payload["record_exists"] = bool(metadata.record_path and record_path.is_file())
+        payload["record_bytes"] = record_path.stat().st_size if payload["record_exists"] else 0
+        print(json.dumps(payload, ensure_ascii=False))
+        return 0 if payload["record_exists"] and payload["record_bytes"] > 0 else 2
     return 1
 
 
@@ -140,3 +189,26 @@ def _maybe_write(payload: dict[str, Any], out: str | None, name: str) -> None:
     output = Path(out)
     output.mkdir(parents=True, exist_ok=True)
     (output / f"{name}.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def _add_mirror_options(parser: Any) -> None:
+    parser.add_argument("--serial", default="", help="Optional adb device serial")
+    parser.add_argument("--binary", default="", help="scrcpy binary path; defaults to PATH/RPA_SCRCPY_PATH")
+    parser.add_argument("--output-dir", default="outputs/mirror")
+    parser.add_argument("--max-size", type=int, default=None)
+    parser.add_argument("--bit-rate", default="")
+    parser.add_argument("--max-fps", type=int, default=None)
+    parser.add_argument("--window-title", default="RPA Android Live Mirror")
+    parser.add_argument("--no-audio", action="store_true")
+
+
+def _mirror_from_args(args: Any) -> ScrcpySidecar:
+    return ScrcpySidecar(
+        binary=args.binary,
+        output_dir=args.output_dir,
+        max_size=args.max_size,
+        bit_rate=args.bit_rate,
+        max_fps=args.max_fps,
+        window_title=args.window_title,
+        no_audio=args.no_audio,
+    )

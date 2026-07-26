@@ -30,6 +30,7 @@ from .security import ConsoleSecurityError, assert_host_allowed, make_local_toke
 from .unified_evidence import build_unified_evidence_summary
 from .workspace import append_audit, import_report, init_workspace, list_report_dirs, load_manifest, read_audit
 from failure_doctor.kb.store import KnowledgeBase
+from failure_doctor.lan_worker.controller import LanWorkerController, WorkerProtocolError
 from failure_doctor.rpa_web.business_runner import PlaywrightTemplateRunner, RecordedDraftRunner
 from failure_doctor.rpa_web.browser_backends import browser_backend_status_payload
 from failure_doctor.rpa_web.datasource import (
@@ -2261,6 +2262,7 @@ class ConsoleApp:
         auth: str = "local",
         plugins: Path | str | None = None,
         enable_android_ops: bool = False,
+        enable_lan_workers: bool = False,
     ) -> None:
         assert_host_allowed(host, allow_lan=allow_lan)
         self.workspace = Path(workspace).expanduser().resolve()
@@ -2278,9 +2280,11 @@ class ConsoleApp:
         self.auth = auth
         self.plugins = Path(plugins).expanduser().resolve() if plugins else None
         self.enable_android_ops = enable_android_ops
+        self.enable_lan_workers = enable_lan_workers
         self.manifest = init_workspace(self.workspace, host=host, port=port, readonly=readonly)
         self.token = self.manifest["token"]
         self.csrf_token = make_local_token()
+        self.lan_workers = LanWorkerController(self.workspace)
 
     def json_response(self, payload: dict[str, Any], status: int = 200) -> tuple[int, dict[str, str], bytes]:
         return (
@@ -2354,6 +2358,12 @@ class ConsoleApp:
         parsed = urlparse(path)
         route = parsed.path
         try:
+            if route.startswith("/api/worker/v1/"):
+                if not self.enable_lan_workers:
+                    return self.error_response("LAN Worker API is disabled", 404)
+                if method != "POST":
+                    return self.error_response("Method not allowed", 405)
+                return self._handle_worker_post(route, headers, body)
             if route.startswith("/api/"):
                 validate_local_token(self._provided_console_token(headers), self.token)
             if method == "GET":
@@ -2363,6 +2373,8 @@ class ConsoleApp:
             return self.error_response("Method not allowed", 405)
         except ConsoleSecurityError as exc:
             return self.error_response(str(exc), 403)
+        except WorkerProtocolError as exc:
+            return self.error_response(str(exc), exc.status)
         except Exception as exc:  # pragma: no cover - defensive server boundary
             return self.error_response(f"Console request failed: {exc}", 500)
 
@@ -2511,6 +2523,25 @@ class ConsoleApp:
             return self.json_response({"status": "ok", "reports": build_report_index(list_report_dirs(self.workspace))})
         if route == "/api/ops/state":
             return self.json_response({"status": "ok", **load_ops_state(self.workspace)})
+        if route == "/api/ops/lan-workers":
+            if not self.enable_lan_workers:
+                return self.error_response("LAN Worker API is disabled", 404)
+            return self.json_response({"status": "ok", "workers": self.lan_workers.list_workers()})
+        if route == "/api/ops/lan-workers/tasks":
+            if not self.enable_lan_workers:
+                return self.error_response("LAN Worker API is disabled", 404)
+            limit = int(parse_qs(query).get("limit", ["100"])[0])
+            return self.json_response({"status": "ok", "tasks": self.lan_workers.list_tasks(limit=limit)})
+        if route.startswith("/api/ops/lan-workers/tasks/") and route.endswith("/logs"):
+            if not self.enable_lan_workers:
+                return self.error_response("LAN Worker API is disabled", 404)
+            task_id = route.removeprefix("/api/ops/lan-workers/tasks/").removesuffix("/logs")
+            limit = int(parse_qs(query).get("limit", ["1000"])[0])
+            return self.json_response({
+                "status": "ok",
+                "task_id": task_id,
+                "logs": self.lan_workers.read_task_logs(task_id, limit=limit),
+            })
         if route == "/api/web-rpa/status":
             reports_dir = self.workspace / "reports" / "web_rpa"
             return self.json_response({
@@ -2875,6 +2906,41 @@ class ConsoleApp:
         validate_local_token(self._provided_console_token(headers), self.token)
         self._validate_browser_write_request(route, headers, body)
         payload = json.loads(body.decode("utf-8") or "{}")
+        if route == "/api/ops/lan-workers/pairing-code":
+            if self.readonly:
+                return self.error_response("Console is read-only", 409)
+            if not self.enable_lan_workers:
+                return self.error_response("LAN Worker API is disabled", 404)
+            result = self.lan_workers.create_pairing_code(
+                ttl_seconds=int(payload.get("ttl_seconds") or 300),
+                label=str(payload.get("label") or ""),
+            )
+            append_audit(self.workspace, "lan_worker_pairing_code_created", {
+                "expires_at": result["expires_at"],
+                "label": result["label"],
+            })
+            return self.json_response({"status": "ok", **result})
+        if route == "/api/ops/lan-workers/tasks/enqueue":
+            if self.readonly:
+                return self.error_response("Console is read-only", 409)
+            if not self.enable_lan_workers:
+                return self.error_response("LAN Worker API is disabled", 404)
+            task = self.lan_workers.enqueue_task(payload)
+            append_audit(self.workspace, "lan_worker_task_enqueued", {
+                "task_id": task["task_id"],
+                "task_type": task["task_type"],
+                "idempotency_key": task["idempotency_key"],
+            })
+            return self.json_response({"status": "ok", "task": task})
+        if route.startswith("/api/ops/lan-workers/") and route.endswith("/revoke"):
+            if self.readonly:
+                return self.error_response("Console is read-only", 409)
+            if not self.enable_lan_workers:
+                return self.error_response("LAN Worker API is disabled", 404)
+            worker_id = route.removeprefix("/api/ops/lan-workers/").removesuffix("/revoke")
+            worker = self.lan_workers.revoke_worker(worker_id)
+            append_audit(self.workspace, "lan_worker_revoked", {"worker_id": worker_id})
+            return self.json_response({"status": "ok", "worker": worker})
         if route == "/api/android/calibration/apk":
             if self.readonly:
                 return self.error_response("Console is read-only", 409)
@@ -4126,6 +4192,90 @@ except Exception as exc:
             )
         return self.error_response("Not found", 404)
 
+    def _worker_token(self, headers: dict[str, str]) -> str:
+        authorization = self._header_value(headers, "Authorization").strip()
+        scheme, separator, token = authorization.partition(" ")
+        if not separator or scheme.lower() != "bearer" or not token.strip():
+            raise WorkerProtocolError("A Worker bearer token is required", status=403)
+        return token.strip()
+
+    def _handle_worker_post(
+        self,
+        route: str,
+        headers: dict[str, str],
+        body: bytes,
+    ) -> tuple[int, dict[str, str], bytes]:
+        if len(body) > 2 * 1024 * 1024:
+            raise WorkerProtocolError("Worker request body exceeds 2 MiB", status=413)
+        content_type = self._header_value(headers, "Content-Type").lower()
+        if body and "application/json" not in content_type:
+            raise WorkerProtocolError("Worker API writes must use application/json", status=415)
+        try:
+            payload = json.loads(body.decode("utf-8") or "{}")
+        except json.JSONDecodeError as exc:
+            raise WorkerProtocolError("Worker request body is not valid JSON") from exc
+        if route == "/api/worker/v1/register":
+            result = self.lan_workers.register_worker(str(payload.get("pairing_code") or ""), payload)
+            append_audit(self.workspace, "lan_worker_registered", {
+                "worker_id": result["worker_id"],
+                "name": str(payload.get("name") or "")[:120],
+            })
+            return self.json_response({"status": "ok", **result})
+        token = self._worker_token(headers)
+        if route == "/api/worker/v1/heartbeat":
+            return self.json_response({"status": "ok", "worker": self.lan_workers.heartbeat(token, payload)})
+        if route == "/api/worker/v1/leases/acquire":
+            result = self.lan_workers.acquire_lease(token, ttl_seconds=int(payload.get("ttl_seconds") or 30))
+            return self.json_response({"status": "ok", **result})
+        prefix = "/api/worker/v1/leases/"
+        if not route.startswith(prefix):
+            return self.error_response("Not found", 404)
+        suffixes = ("/renew", "/logs", "/checkpoint", "/evidence/manifest", "/evidence/chunk", "/complete")
+        suffix = next((item for item in suffixes if route.endswith(item)), "")
+        if not suffix:
+            return self.error_response("Not found", 404)
+        lease_id = route.removeprefix(prefix).removesuffix(suffix)
+        fence_token = int(payload.get("fence_token") or 0)
+        if suffix == "/renew":
+            result = self.lan_workers.renew_lease(
+                token,
+                lease_id,
+                fence_token,
+                ttl_seconds=int(payload.get("ttl_seconds") or 30),
+            )
+            return self.json_response({"status": "ok", "lease": result})
+        if suffix == "/logs":
+            entries = payload.get("entries") if isinstance(payload.get("entries"), list) else []
+            return self.json_response({"status": "ok", **self.lan_workers.append_logs(token, lease_id, fence_token, entries)})
+        if suffix == "/checkpoint":
+            checkpoint = payload.get("checkpoint") if isinstance(payload.get("checkpoint"), dict) else {}
+            result = self.lan_workers.save_checkpoint(token, lease_id, fence_token, checkpoint)
+            return self.json_response({"status": "ok", "checkpoint": result})
+        if suffix == "/evidence/manifest":
+            files = payload.get("files") if isinstance(payload.get("files"), list) else []
+            return self.json_response({
+                "status": "ok",
+                **self.lan_workers.declare_evidence(token, lease_id, fence_token, files),
+            })
+        if suffix == "/evidence/chunk":
+            result = self.lan_workers.upload_evidence_chunk(
+                token,
+                lease_id,
+                fence_token,
+                name=str(payload.get("name") or ""),
+                chunk_index=int(payload.get("chunk_index") or 0),
+                data_base64=str(payload.get("data_base64") or ""),
+                chunk_sha256=str(payload.get("chunk_sha256") or ""),
+            )
+            return self.json_response({"status": "ok", "evidence": result})
+        task = self.lan_workers.complete_lease(token, lease_id, fence_token, payload)
+        append_audit(self.workspace, "lan_worker_task_completed", {
+            "worker_id": task.get("last_worker_id", ""),
+            "task_id": task["task_id"],
+            "task_status": task["status"],
+        })
+        return self.json_response({"status": "ok", "task": task})
+
 
 def create_console_app(
     *,
@@ -4142,6 +4292,7 @@ def create_console_app(
     auth: str = "local",
     plugins: Path | str | None = None,
     enable_android_ops: bool = False,
+    enable_lan_workers: bool = False,
 ) -> ConsoleApp:
     return ConsoleApp(
         workspace=workspace,
@@ -4157,6 +4308,7 @@ def create_console_app(
         auth=auth,
         plugins=plugins,
         enable_android_ops=enable_android_ops,
+        enable_lan_workers=enable_lan_workers,
     )
 
 
