@@ -5,6 +5,7 @@ from .business_runner import PlaywrightTemplateRunner, RecordedDraftRunner, WebB
 from .browser_backends import BrowserBackendStatus, browser_backend_status_payload, detect_browser_backends
 from .browseract_adapter import (
     BrowserActAdapter,
+    BrowserActCapabilityReport,
     BrowserActCommandResult,
     BrowserActError,
     BrowserActUnavailableError,
@@ -26,6 +27,7 @@ __all__ = [
     "WebBusinessRunner",
     "BrowserBackendStatus",
     "BrowserActAdapter",
+    "BrowserActCapabilityReport",
     "BrowserActCommandResult",
     "BrowserActError",
     "BrowserActUnavailableError",

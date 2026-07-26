@@ -34,7 +34,36 @@ class BrowserBackendTests(unittest.TestCase):
         self.assertEqual(payload["status"], "ok")
         self.assertEqual(payload["default_backend"], "")
         self.assertEqual(payload["available_backends"], [])
+        self.assertEqual(payload["operational_backends"], [])
         self.assertEqual(len(payload["backends"]), 3)
+
+    @patch("failure_doctor.rpa_web.browseract_adapter.BrowserActAdapter.diagnose")
+    @patch("failure_doctor.rpa_web.browser_backends.resolve_cli_command")
+    @patch("failure_doctor.rpa_web.browser_backends.importlib.util.find_spec", return_value=None)
+    def test_browseract_install_is_not_operational_without_browser(
+        self, _find_spec, resolve_command, diagnose
+    ) -> None:
+        from failure_doctor.rpa_web.browseract_adapter import BrowserActCapabilityReport
+
+        resolve_command.side_effect = lambda command: "browser-act" if command == "browser-act" else ""
+        diagnose.return_value = BrowserActCapabilityReport(
+            installed=True,
+            skill_ready=True,
+            configured=False,
+            operational=False,
+            cli_version="1.1.0",
+            skill_version="2.0.2",
+            browser_count=0,
+            active_session_count=0,
+            reason="CLI ready; no browser configured",
+        )
+
+        payload = browser_backend_status_payload()
+
+        self.assertIn("browseract", payload["available_backends"])
+        self.assertNotIn("browseract", payload["operational_backends"])
+        browseract = next(item for item in payload["backends"] if item["backend_id"] == "browseract")
+        self.assertFalse(browseract["runtime"]["operational"])
 
     def test_console_backend_endpoint_requires_authentication(self) -> None:
         with TemporaryDirectory() as tmp:

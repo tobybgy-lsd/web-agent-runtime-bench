@@ -49,6 +49,22 @@ class BrowserActCommandResult:
         return payload
 
 
+@dataclass(frozen=True)
+class BrowserActCapabilityReport:
+    installed: bool
+    skill_ready: bool
+    configured: bool
+    operational: bool
+    cli_version: str
+    skill_version: str
+    browser_count: int
+    active_session_count: int
+    reason: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
 class BrowserActAdapter:
     """Safe subprocess boundary for an optional locally installed BrowserAct CLI.
 
@@ -208,6 +224,63 @@ class BrowserActAdapter:
     def check_ready(self) -> BrowserActCommandResult:
         return self._run_ready("check_ready", ["browser", "list"])
 
+    @staticmethod
+    def _json_object(result: BrowserActCommandResult) -> dict[str, Any]:
+        if not result.command_succeeded:
+            return {}
+        try:
+            payload = json.loads(result.stdout)
+        except (TypeError, ValueError):
+            return {}
+        return payload if isinstance(payload, dict) else {}
+
+    def diagnose(self) -> BrowserActCapabilityReport:
+        handshake_failure = self._ensure_skill_handshake()
+        if handshake_failure is not None:
+            reason = (handshake_failure.stderr or handshake_failure.stdout or "skill handshake failed").strip()
+            return BrowserActCapabilityReport(
+                installed=True,
+                skill_ready=False,
+                configured=False,
+                operational=False,
+                cli_version="",
+                skill_version=self.skill_version,
+                browser_count=0,
+                active_session_count=0,
+                reason=reason,
+            )
+
+        version_result = self._run("cli_version", ["--version"])
+        browsers_result = self._run("browser_inventory", ["--format", "json", "browser", "list"])
+        sessions_result = self._run("session_inventory", ["--format", "json", "session", "list"])
+        browsers_payload = self._json_object(browsers_result)
+        sessions_payload = self._json_object(sessions_result)
+        inventory_ready = browsers_result.command_succeeded and bool(browsers_payload.get("ok"))
+        sessions_ready = sessions_result.command_succeeded and bool(sessions_payload.get("ok"))
+        browser_count = max(0, int(browsers_payload.get("total", 0) or 0)) if inventory_ready else 0
+        sessions = sessions_payload.get("sessions", []) if sessions_ready else []
+        active_session_count = len(sessions) if isinstance(sessions, list) else 0
+        configured = browser_count > 0
+        ready = inventory_ready and sessions_ready
+        if not ready:
+            reason = "BrowserAct inventory probe failed"
+        elif not configured:
+            reason = "CLI ready; no browser configured"
+        else:
+            reason = "CLI ready; browser configured"
+        version_text = version_result.stdout.strip() if version_result.command_succeeded else ""
+        return BrowserActCapabilityReport(
+            installed=True,
+            skill_ready=ready,
+            configured=configured,
+            operational=ready and configured,
+            cli_version=version_text.removeprefix("browser-act "),
+            skill_version=self.skill_version,
+            browser_count=browser_count,
+            active_session_count=active_session_count,
+            reason=reason,
+        )
+
     def open_session(self, session: str, browser_id: str, url: str) -> BrowserActCommandResult:
         safe_session = self._safe_id(session, "session")
         safe_browser = self._safe_id(browser_id, "browser ID")
@@ -223,6 +296,39 @@ class BrowserActAdapter:
     def state(self, session: str) -> BrowserActCommandResult:
         safe_session = self._safe_id(session, "session")
         return self._run_ready("state", ["--session", safe_session, "state"], session=safe_session)
+
+    def navigate(self, session: str, url: str) -> BrowserActCommandResult:
+        safe_session = self._safe_id(session, "session")
+        safe_url = self._safe_url(url)
+        parsed = urlsplit(safe_url)
+        return self._run_ready(
+            "navigate",
+            ["--session", safe_session, "navigate", safe_url],
+            session=safe_session,
+            metadata={"url_origin": f"{parsed.scheme}://{parsed.netloc}"},
+        )
+
+    def screenshot(
+        self,
+        session: str,
+        output_path: Path | str,
+        *,
+        full: bool = False,
+    ) -> BrowserActCommandResult:
+        safe_session = self._safe_id(session, "session")
+        path = Path(output_path).expanduser().resolve()
+        if path.suffix.lower() != ".png":
+            raise BrowserActError("BrowserAct screenshots must use a .png path")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        args = ["--session", safe_session, "screenshot", str(path)]
+        if full:
+            args.append("--full")
+        return self._run_ready(
+            "screenshot",
+            args,
+            session=safe_session,
+            metadata={"output_name": path.name, "full": bool(full)},
+        )
 
     def click(self, session: str, index: int) -> BrowserActCommandResult:
         safe_session = self._safe_id(session, "session")
@@ -254,5 +360,13 @@ class BrowserActAdapter:
         return self._run_ready(
             "wait_stable",
             ["--session", safe_session, "wait", "stable"],
+            session=safe_session,
+        )
+
+    def close_session(self, session: str) -> BrowserActCommandResult:
+        safe_session = self._safe_id(session, "session")
+        return self._run_ready(
+            "close_session",
+            ["session", "close", safe_session],
             session=safe_session,
         )

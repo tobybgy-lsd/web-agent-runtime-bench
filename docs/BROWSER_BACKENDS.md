@@ -54,6 +54,17 @@ before its first operation. The verified skill protocol is `2.0.2`; set
 `BROWSERACT_SKILL_VERSION` only when the installed CLI reports a newer official
 skill version.
 
+The backend status API reports two separate lists:
+
+- `available_backends`: the runtime or CLI is installed.
+- `operational_backends`: the backend has enough verified local configuration
+  to run a flow. BrowserAct is not operational until at least one browser has
+  been created.
+
+BrowserAct runtime diagnostics expose only version, readiness, browser count,
+active-session count, and a reason. Browser names, profile paths, cookies, page
+state, and credentials are never returned by this status endpoint.
+
 ## Integration order
 
 1. Keep recorded SOP execution on Playwright until a flow explicitly selects a

@@ -107,9 +107,32 @@ def detect_browser_backends() -> list[BrowserBackendStatus]:
 def browser_backend_status_payload() -> dict[str, Any]:
     backends = [item.to_dict() for item in detect_browser_backends()]
     available = [item["backend_id"] for item in backends if item["available"]]
+    operational = ["playwright"] if "playwright" in available else []
+    for item in backends:
+        if item["backend_id"] != "browseract" or not item["available"]:
+            continue
+        try:
+            from .browseract_adapter import BrowserActAdapter
+
+            runtime = BrowserActAdapter(timeout_seconds=30).diagnose().to_dict()
+        except Exception as exc:
+            runtime = {
+                "installed": True,
+                "skill_ready": False,
+                "configured": False,
+                "operational": False,
+                "browser_count": 0,
+                "active_session_count": 0,
+                "reason": f"Probe failed: {type(exc).__name__}",
+            }
+        item["runtime"] = runtime
+        item["reason"] = runtime["reason"]
+        if runtime.get("operational"):
+            operational.append("browseract")
     return {
         "status": "ok",
         "default_backend": "playwright" if "playwright" in available else "",
         "available_backends": available,
+        "operational_backends": operational,
         "backends": backends,
     }

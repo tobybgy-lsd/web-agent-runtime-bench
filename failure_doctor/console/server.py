@@ -3432,9 +3432,15 @@ class ConsoleApp:
             process = _RECORDING_PROCESSES.get(session_id)
             if process and process.poll() is None:
                 try:
-                    process.wait(timeout=5)
+                    process.wait(timeout=20)
                 except subprocess.TimeoutExpired:
                     process.terminate()
+                    try:
+                        process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait(timeout=5)
+            _RECORDING_PROCESSES.pop(session_id, None)
             state = _read_recording_state(session_dir)
             if state.get("status") not in {"failed", "stopped"}:
                 state["status"] = "stopped"
