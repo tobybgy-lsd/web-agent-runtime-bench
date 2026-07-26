@@ -30,6 +30,7 @@ from .security import ConsoleSecurityError, assert_host_allowed, make_local_toke
 from .unified_evidence import build_unified_evidence_summary
 from .workspace import append_audit, import_report, init_workspace, list_report_dirs, load_manifest, read_audit
 from failure_doctor.kb.store import KnowledgeBase
+from failure_doctor.benchmark.runner import run_benchmark
 from failure_doctor.lan_worker.controller import LanWorkerController, WorkerProtocolError
 from failure_doctor.rpa_web.business_runner import PlaywrightTemplateRunner, RecordedDraftRunner
 from failure_doctor.rpa_web.browser_backends import browser_backend_status_payload
@@ -2263,6 +2264,7 @@ class ConsoleApp:
         plugins: Path | str | None = None,
         enable_android_ops: bool = False,
         enable_lan_workers: bool = False,
+        mode: str = "lite",
     ) -> None:
         assert_host_allowed(host, allow_lan=allow_lan)
         self.workspace = Path(workspace).expanduser().resolve()
@@ -2281,6 +2283,7 @@ class ConsoleApp:
         self.plugins = Path(plugins).expanduser().resolve() if plugins else None
         self.enable_android_ops = enable_android_ops
         self.enable_lan_workers = enable_lan_workers
+        self.mode = mode if mode in {"lite", "diagnose", "bench", "full"} else "lite"
         self.manifest = init_workspace(self.workspace, host=host, port=port, readonly=readonly)
         self.token = self.manifest["token"]
         self.csrf_token = make_local_token()
@@ -2408,7 +2411,7 @@ class ConsoleApp:
             html = (TEMPLATE_DIR / "index.html").read_text(encoding="utf-8")
             html = html.replace(
                 "<!-- TOKEN_INJECTION_PLACEHOLDER -->",
-                f"<script>window.CONSOLE_TOKEN = ''; window.CONSOLE_CSRF_TOKEN = '{self.csrf_token}';</script>",
+                f"<script>window.CONSOLE_TOKEN = ''; window.CONSOLE_CSRF_TOKEN = '{self.csrf_token}'; window.CONSOLE_MODE = '{self.mode}';</script>",
             )
             status, response_headers, payload = self.text_response(html)
             response_headers.update(self._token_cookie_headers())
@@ -2427,6 +2430,7 @@ class ConsoleApp:
                     "port": self.port,
                     "workspace": str(self.workspace),
                     "readonly": self.readonly,
+                    "mode": self.mode,
                     "telemetry": "disabled",
                     "external_assets": "disabled",
                     "knowledge_base": str(self.kb) if self.kb else None,
@@ -2459,6 +2463,30 @@ class ConsoleApp:
                         "external_assets": "disabled",
                         "rbac_applies": True,
                     },
+                }
+            )
+        if route == "/api/lite/overview":
+            benchmark_root = self.workspace / "benchmarks"
+            benchmark_manifests = (
+                sorted(
+                    benchmark_root.glob("*/benchmark_manifest.json"),
+                    key=lambda item: item.stat().st_mtime,
+                    reverse=True,
+                )
+                if benchmark_root.exists()
+                else []
+            )
+            latest_benchmark = None
+            if benchmark_manifests:
+                latest_benchmark = json.loads(benchmark_manifests[0].read_text(encoding="utf-8"))
+                latest_benchmark["report_dir"] = str(benchmark_manifests[0].parent)
+            return self.json_response(
+                {
+                    "status": "ok",
+                    "report_count": len(list_report_dirs(self.workspace)),
+                    "benchmark_count": len(benchmark_manifests),
+                    "latest_benchmark": latest_benchmark,
+                    "actions": ["diagnose", "benchmark", "reports"],
                 }
             )
         if route == "/api/plugins/status":
@@ -2906,6 +2934,33 @@ class ConsoleApp:
         validate_local_token(self._provided_console_token(headers), self.token)
         self._validate_browser_write_request(route, headers, body)
         payload = json.loads(body.decode("utf-8") or "{}")
+        if route == "/api/lite/benchmark/run":
+            if self.readonly:
+                return self.error_response("Console is read-only", 409)
+            suite = str(payload.get("suite") or "lite-core")
+            if suite != "lite-core":
+                return self.error_response("The quick console only runs the built-in lite-core suite", 400)
+            run_id = f"lite-core-{datetime.now().strftime('%Y%m%d-%H%M%S')}-{uuid.uuid4().hex[:6]}"
+            out_dir = self.workspace / "benchmarks" / run_id
+            manifest = run_benchmark(suite, out_dir)
+            append_audit(
+                self.workspace,
+                "lite_benchmark_completed",
+                {
+                    "run_id": run_id,
+                    "suite": suite,
+                    "status": manifest.get("status"),
+                    "total_cases": manifest.get("total_cases"),
+                },
+            )
+            return self.json_response(
+                {
+                    "status": "ok" if manifest.get("status") == "pass" else "failed",
+                    "run_id": run_id,
+                    "report_dir": str(out_dir),
+                    "manifest": manifest,
+                }
+            )
         if route == "/api/ops/lan-workers/pairing-code":
             if self.readonly:
                 return self.error_response("Console is read-only", 409)
@@ -4293,6 +4348,7 @@ def create_console_app(
     plugins: Path | str | None = None,
     enable_android_ops: bool = False,
     enable_lan_workers: bool = False,
+    mode: str = "lite",
 ) -> ConsoleApp:
     return ConsoleApp(
         workspace=workspace,
@@ -4309,6 +4365,7 @@ def create_console_app(
         plugins=plugins,
         enable_android_ops=enable_android_ops,
         enable_lan_workers=enable_lan_workers,
+        mode=mode,
     )
 
 

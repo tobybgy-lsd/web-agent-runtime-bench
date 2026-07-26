@@ -1,7 +1,17 @@
 # Changelog
 
-> Current package stable line: v6.2.0.
+> Current package stable line: v6.3.0.
 > v4.2.0 remains the previous plugin SDK stable release, v4.1.0 remains the previous enterprise governance stable release, and v2.4.1 remains the previous P95 stable release. Ecosystem maturity is tracked separately from P98 controlled maturity.
+
+## v6.3.0
+
+- Added a simplified default CLI with `diagnose`, `bench`, `console`, `doctor`, and an explicit `advanced` entry for the full legacy command set.
+- Added a local capability doctor and install profiles for Web, Android, PaddleOCR, and enterprise integrations without making them mandatory core dependencies.
+- Added the `lite-core` Web Agent benchmark with eight packaged, sanitized failure artifacts and independently defined expected classifications.
+- Added measured classification accuracy, evidence-contract coverage, mean latency, and p95 latency to benchmark reports.
+- Added a three-action console start page for diagnosis, the real offline benchmark, and report/evidence review. Advanced RPA and Android controls remain available in their existing sections.
+- Added `lite`, `diagnose`, `bench`, and `full` console modes. The selected mode is server-owned and cannot be promoted by a browser request.
+- Kept challenge and CAPTCHA handling detection-only with manual handoff. This release does not add CAPTCHA solving, anti-abuse bypass, or real-platform demo traffic.
 
 ## v6.2.0
 

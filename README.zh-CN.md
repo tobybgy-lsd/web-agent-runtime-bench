@@ -2,11 +2,40 @@
 
 [English documentation](README.md)
 
+## v6.3 快速入口
+
+只安装本地诊断与基准核心：
+
+```powershell
+python -m pip install agent-failure-doctor
+failure-doctor doctor
+failure-doctor bench
+failure-doctor console
+```
+
+默认 CLI 只突出 `diagnose`、`bench`、`console`、`doctor` 和 `advanced`
+五个入口。原有完整命令没有删除，可通过 `failure-doctor advanced` 查看，
+也仍可直接调用原命令。
+
+Web、Android、PaddleOCR 和企业集成按运行机器选装：
+
+```powershell
+python -m pip install "agent-failure-doctor[web]"
+python -m pip install "agent-failure-doctor[android]"
+python -m pip install "agent-failure-doctor[ocr-paddle]"
+python -m pip install "agent-failure-doctor[enterprise]"
+```
+
+控制台支持 `--mode lite`、`diagnose`、`bench`、`full`。内置
+`lite-core` 基准只读取随包发布的脱敏离线故障材料，不访问真实电商或 ERP
+平台。验证码场景只做识别与人工接管验证，不提供破解或风控绕过。
+
 Agent Failure Doctor 是一个本地优先的自动化失败诊断工具，面向 AI Browser Agent、Playwright、爬虫脚本、RPA、截图驱动的 Computer Use 运行，以及 OCR / 文档 / 表格密集型自动化失败。
 
-- 当前里程碑：Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release
-- 当前稳定版本：v6.2.0
-- 上一稳定版本：v6.1.0 Composite Diagnosis Runtime Triage Release
+- 当前里程碑：Agent Failure Doctor v6.3 Lite UX & Bench Core Release
+- 当前稳定版本：v6.3.0
+- 上一稳定版本：v6.2.0 Local RPA Ops & Browser Backend Release
+- 更早稳定版本：v6.1.0 Composite Diagnosis Runtime Triage Release
 - 上一稳定版本：v6.0.0 Mobile Automation Stable Standardization Release
 - 上一稳定版本：v5.2.0 Android APK Production Hardening & Workflow Template Pack
 - 上一稳定版本：v5.1.0 Android APK UI Automation Adapter Pack

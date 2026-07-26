@@ -48,6 +48,7 @@ from failure_doctor.console.cli import run_console
 from failure_doctor.lan_worker.cli import add_worker_parser, handle_worker
 from failure_doctor.deploy.cli import add_deploy_parser, handle_deploy
 from failure_doctor.stability.cli import add_stability_parser, handle_stability
+from failure_doctor.lite import capability_report, default_benchmark_output, print_capability_report
 from failure_doctor.visual_runtime.adapter import adapt_visual_artifacts
 from failure_doctor.visual_runtime.compare import compare_visual_runs
 from failure_doctor.visual_runtime.loader import load_visual_run, validate_visual_run
@@ -78,8 +79,15 @@ NEXT_ACTION = "把 codex_fix_prompt.md 交给 Codex/Claude 修改代码"
 
 def main(argv: list[str] | None = None) -> int:
     _configure_stdio()
+    raw_args = list(sys.argv[1:] if argv is None else argv)
+    if not raw_args or raw_args in (["-h"], ["--help"]):
+        print_lite_help()
+        return 0
+    if raw_args[0] == "advanced":
+        build_parser().print_help()
+        return 0
     parser = build_parser()
-    args = parser.parse_args(argv)
+    args = parser.parse_args(raw_args)
     if args.command == "diagnose":
         return diagnose_inputs(args)
     if args.command == "plan":
@@ -140,6 +148,15 @@ def main(argv: list[str] | None = None) -> int:
         return handle_issue_pack(args)
     if args.command == "benchmark":
         return handle_benchmark(args)
+    if args.command == "bench":
+        out = Path(args.out) if args.out else default_benchmark_output()
+        args.benchmark_command = "run"
+        args.out = str(out)
+        return handle_benchmark(args)
+    if args.command == "doctor":
+        report = capability_report(args.workspace)
+        print_capability_report(report, as_json=args.json)
+        return 0 if report["status"] == "ready" else 2
     if args.command == "adapter":
         return handle_adapter(args)
     if args.command == "android":
@@ -183,6 +200,12 @@ def build_parser() -> argparse.ArgumentParser:
         description="Agent Failure Doctor: diagnose local AI automation failures from traces, logs, network captures, and descriptions.",
     )
     sub = parser.add_subparsers(dest="command")
+    bench = sub.add_parser("bench", help="Run the built-in evidence-based benchmark")
+    bench.add_argument("--suite", default="lite-core", help="Built-in suite name or suite directory")
+    bench.add_argument("--out", default=None, help="Output directory; defaults to outputs/benchmarks/<timestamp>")
+    doctor = sub.add_parser("doctor", help="Check optional capability profiles without network access")
+    doctor.add_argument("--workspace", default=".failure-doctor", help="Workspace used for the write check")
+    doctor.add_argument("--json", action="store_true", help="Print machine-readable JSON")
     diagnose = sub.add_parser("diagnose", help="Diagnose a local failure input file or directory")
     diagnose.add_argument("input", help="Path to trace.zip, log file, network.json, description file, screenshot, or a directory")
     diagnose.add_argument("--out", required=True, help="Output report directory")
@@ -278,6 +301,12 @@ def build_parser() -> argparse.ArgumentParser:
     console.add_argument("--host", default="127.0.0.1", help="Bind host; defaults to local loopback")
     console.add_argument("--port", type=int, default=8765, help="Bind port")
     console.add_argument("--workspace", default=".failure-doctor-console", help="Console workspace directory")
+    console.add_argument(
+        "--mode",
+        default="lite",
+        choices=["lite", "diagnose", "bench", "full"],
+        help="Initial console surface; specialist pages remain available in full mode",
+    )
     console.add_argument("--open", action="store_true", help="Open the console in the default browser")
     console.add_argument("--no-browser", action="store_true", help="Do not open a browser, even with --open")
     console.add_argument("--readonly", action="store_true", help="Disable import/write API operations")
@@ -444,6 +473,24 @@ def build_parser() -> argparse.ArgumentParser:
     add_enterprise_parser(sub)
     add_kb_parser(sub)
     return parser
+
+
+def print_lite_help() -> None:
+    print(
+        """usage: failure-doctor {diagnose,bench,console,doctor,advanced} ...
+
+Local-first Web Agent benchmark and failure diagnosis.
+
+quick commands:
+  diagnose   Diagnose a trace, log, screenshot, or failure directory
+  bench      Run the built-in evidence-based Web Agent benchmark
+  console    Open the local Web console
+  doctor     Check optional capability profiles without network access
+  advanced   Show all compatibility and specialist commands
+
+Run `failure-doctor <command> --help` for command options.
+"""
+    )
 
 
 def diagnose_inputs(args: argparse.Namespace) -> int:

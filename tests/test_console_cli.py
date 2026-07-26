@@ -16,6 +16,7 @@ class ConsoleCliTests(unittest.TestCase):
         self.assertFalse(args.open)
         self.assertFalse(args.allow_lan)
         self.assertFalse(args.readonly)
+        self.assertEqual(args.mode, "lite")
 
     def test_console_cli_accepts_explicit_workspace_and_import(self) -> None:
         args = build_parser().parse_args(
@@ -46,5 +47,4 @@ class ConsoleCliTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
 

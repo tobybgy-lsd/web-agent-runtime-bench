@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class V36RegulatedVisualFullChainTests(unittest.TestCase):
     def test_cli_exposes_regulated_and_full_chain_commands(self) -> None:
         help_result = subprocess.run(
-            [sys.executable, "-m", "failure_doctor", "--help"],
+            [sys.executable, "-m", "failure_doctor", "advanced"],
             cwd=ROOT,
             text=True,
             capture_output=True,
@@ -107,8 +107,8 @@ class V36RegulatedVisualFullChainTests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
         gate = json.loads((ROOT / "validation" / "p98_master_gate.json").read_text(encoding="utf-8"))
-        self.assertEqual(gate["version"], "v6.2.0")
-        self.assertEqual(gate["current_stable_line"], "v6.2.0")
+        self.assertEqual(gate["version"], "v6.3.0")
+        self.assertEqual(gate["current_stable_line"], "v6.3.0")
         self.assertEqual(gate["pillars"]["regulated_industry_workflow_pack"]["status"], "pass")
         self.assertEqual(gate["pillars"]["visual_agent_runtime_observability"]["status"], "pass")
         self.assertEqual(gate["pillars"]["full_chain_agent_evaluation"]["status"], "pass")
