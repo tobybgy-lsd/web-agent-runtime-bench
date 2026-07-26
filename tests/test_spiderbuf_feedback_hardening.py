@@ -90,6 +90,17 @@ class SpiderbufFeedbackHardeningTests(unittest.TestCase):
         self.assertIn("parameter ordering", combined)
         self.assertFalse(forbidden_output_hits(combined))
 
+    def test_css_box_shadow_does_not_trigger_dynamic_signature(self):
+        sample = artifact(
+            "locator.click timed out waiting for getByRole('button')",
+            {"html_excerpt": "<style>button { box-shadow: none; }</style>"},
+        )
+
+        diagnosis = classify_failure_artifact(sample)
+
+        self.assertNotEqual(diagnosis["failure_type"], "anti_bot_risk")
+        self.assertNotEqual(diagnosis.get("subtype"), "dynamic_signature_required")
+
     def test_entropy_audit_failure_is_safe_behavioral_risk(self):
         sample = artifact(
             "input telemetry rejected: entropy audit failed in authorized browser interaction summary",
@@ -357,4 +368,3 @@ class SpiderbufFeedbackHardeningTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

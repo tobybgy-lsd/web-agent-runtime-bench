@@ -136,6 +136,56 @@ class VerifiedHealLoopTests(unittest.TestCase):
                     out_dir=project / "out",
                 )
 
+    def test_selector_drift_subtype_is_eligible_under_website_change(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "project"
+            project.mkdir()
+            source = project / "flow.ts"
+            source.write_text('page.getByTestId("old")\n', encoding="utf-8")
+
+            report = execute_verified_locator_repair(
+                project=project,
+                diagnosis={
+                    "failure_type": "website_change",
+                    "technical_category": "website_change",
+                    "subtype": "selector_drift",
+                },
+                old_locator='page.getByTestId("old")',
+                new_locator='page.getByTestId("new")',
+                target=Path("flow.ts"),
+                test_command=[sys.executable, "-c", "raise SystemExit(0)"],
+                out_dir=root / "heal",
+            )
+
+            self.assertEqual(report["failure_type"], "selector_drift")
+            self.assertEqual(report["status"], "verified")
+            self.assertIn('getByTestId("new")', source.read_text(encoding="utf-8"))
+
+    def test_repair_preserves_crlf_and_missing_final_newline(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            project = root / "project"
+            project.mkdir()
+            source = project / "flow.ts"
+            source.write_bytes(b'const first = "old";\r\nconst second = true;')
+
+            report = execute_verified_locator_repair(
+                project=project,
+                diagnosis=SELECTOR_DIAGNOSIS,
+                old_locator="old",
+                new_locator="new",
+                target=Path("flow.ts"),
+                test_command=[sys.executable, "-c", "raise SystemExit(0)"],
+                out_dir=root / "heal",
+            )
+
+            self.assertEqual(report["status"], "verified")
+            self.assertEqual(
+                source.read_bytes(),
+                b'const first = "new";\r\nconst second = true;',
+            )
+
     def test_target_outside_project_is_blocked(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

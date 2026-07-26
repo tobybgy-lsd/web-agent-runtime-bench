@@ -6,6 +6,7 @@ No LLM calls. No network. Pure local rule matching against structured evidence.
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Mapping
 
 
@@ -806,8 +807,10 @@ def _classify_anti_bot_risk(artifact: Mapping[str, Any], text: str) -> dict[str,
         subtype = "fingerprint_risk"
         evidence.append("environment protocol or fingerprint mismatch detected")
 
-    signature_markers = ("signature", "x-bogus", "x-s", "x-sign", "dynamic token")
+    signature_markers = ("signature", "x-bogus", "x-sign", "dynamic token")
     found_signature = [marker for marker in signature_markers if marker in focused]
+    if re.search(r"(?<![a-z0-9_-])x-s(?=\s*[:=]|[^a-z0-9_-])", focused):
+        found_signature.append("x-s")
     if not subtype and found_signature:
         subtype = "dynamic_signature_required"
         evidence.extend(f"dynamic request signature marker found: {marker}" for marker in found_signature[:3])
