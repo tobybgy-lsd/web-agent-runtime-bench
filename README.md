@@ -57,6 +57,15 @@ Optional v6.0 output: sanitized public cases, benchmark reports, adapter reports
 
 **Core commands:** `diagnose` / `plan` / `verify` / `run`; `android`; `android-pro`; `android-ops`; `android-author`; `android-pilot`; `android-dx`; `android-playbook`; `android-real-pilot`; `android-lab`; `mobile-stability`; `case`; `issue-pack`; `benchmark`; `adapter`; `deploy`; `stability`; `plugin`; `reason` / `root-cause` / `causal-chain`; `agent-bootstrap`; `sanitize` / `adapt`; `ocr-evidence`; `visual-runtime`; `regulated-eval`; `full-chain-eval`; `console`; `ci`; `kb`; `failure-doctor propose-patch`; `failure-doctor batch`.
 
+### Unreleased LAN Worker v1
+
+The next line adds an opt-in LAN execution protocol for registered workers:
+single-use pairing, heartbeats, capability matching, persistent task leases,
+fencing tokens, ordered logs, checkpoints, verified evidence upload, and
+truthful completion contracts. Workers execute only locally configured
+`task_type=module:function` allowlist entries; the controller cannot send an
+arbitrary shell command. See [LAN Worker v1](docs/LAN_WORKER_V1.md).
+
 ### v6.1 Composite Diagnosis Runtime Triage
 
 ```powershell

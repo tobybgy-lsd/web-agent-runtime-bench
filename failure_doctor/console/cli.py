@@ -21,6 +21,7 @@ def run_console(args) -> int:
         auth=str(getattr(args, "auth", "local")),
         plugins=Path(args.plugins) if getattr(args, "plugins", None) else None,
         enable_android_ops=bool(getattr(args, "enable_android_ops", False)),
+        enable_lan_workers=bool(getattr(args, "enable_lan_workers", False)),
     )
     if args.import_report:
         import_report(app.workspace, args.import_report, readonly=args.readonly)

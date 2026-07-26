@@ -45,6 +45,7 @@ from failure_doctor.reasoning.report import write_reasoning_report
 from failure_doctor.regulated_industry import write_regulated_eval_report
 from failure_doctor.regulated_industry.evaluator import SUPPORTED_SUITES
 from failure_doctor.console.cli import run_console
+from failure_doctor.lan_worker.cli import add_worker_parser, handle_worker
 from failure_doctor.deploy.cli import add_deploy_parser, handle_deploy
 from failure_doctor.stability.cli import add_stability_parser, handle_stability
 from failure_doctor.visual_runtime.adapter import adapt_visual_artifacts
@@ -121,6 +122,8 @@ def main(argv: list[str] | None = None) -> int:
         return full_chain_eval_inputs(args)
     if args.command == "console":
         return run_console(args)
+    if args.command == "worker":
+        return handle_worker(args)
     if args.command == "ci":
         return handle_ci(args)
     if args.command == "kb":
@@ -296,6 +299,12 @@ def build_parser() -> argparse.ArgumentParser:
     console.add_argument("--enable-android-playbooks", action="store_true", help="Expose read-only Android Playbook Center status")
     console.add_argument("--enable-android-real-pilot", action="store_true", help="Expose read-only Android Real Pilot Center status")
     console.add_argument("--enable-android-lab", action="store_true", help="Expose read-only Android Lab Center status")
+    console.add_argument(
+        "--enable-lan-workers",
+        action="store_true",
+        help="Enable the authenticated LAN Worker v1 API (requires explicit opt-in)",
+    )
+    add_worker_parser(sub)
     ci = sub.add_parser("ci", help="Run local CI/CD gates and generate integration templates")
     ci_sub = ci.add_subparsers(dest="ci_command", required=True)
     ci_run = ci_sub.add_parser("run", help="Run a local CI gate over a sanitized report or failure pack")

@@ -57,6 +57,10 @@ failure-doctor agent-bootstrap --target all --project .
 
 v6.2 新增公开安全的本地 RPA Ops 控制台、Web Playwright Runner、数据源与队列契约、证据与 SOP、受控恢复，以及真实能力检测的浏览器后端。Playwright 仍是默认执行器；BrowserAct 仅在 CLI 和本地浏览器均真实可用时显示为可运行。真实账号、飞书密钥、浏览器登录态、设备 ID、生产流程、录屏证据和局域网配置不进入公开发布包。
 
+## 开发中：LAN Worker v1
+
+下一阶段已经加入显式开启的局域网 Worker 协议：单次配对码、心跳、能力匹配、持久化任务租约、fencing token、顺序日志、断点续跑、哈希校验证据上传和真实成功契约。Worker 只运行启动时配置的本机 `task_type=module:function` 白名单，控制端不能下发任意 Shell 命令。接入现成 RPA 总控脚本时，只需在运行脚本的局域网电脑上增加一个本地适配函数。完整说明见 [LAN Worker v1](docs/LAN_WORKER_V1.md)。
+
 ## v6.1 复合诊断运行时分流
 
 v6.1 新增 Android/APK 复合失败诊断能力，面向“设备离线 + 权限弹窗 + locator drift”这类现实多因子失败。诊断器会排序主因、次因和下游症状，并给出先修设备连接、权限弹窗或 WebView context，再处理 locator 的修复顺序。
