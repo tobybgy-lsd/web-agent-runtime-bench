@@ -319,6 +319,11 @@ safety, AI handoff, patch proposal previews, visual runtime, OCR/document,
 regulated workflow, batch/fleet, and full-chain reports. See
 [docs/LOCAL_WEB_CONSOLE.md](docs/LOCAL_WEB_CONSOLE.md).
 
+Optional browser runtimes are capability-detected rather than assumed. The
+current backend contract keeps Playwright as the deterministic default and
+reserves adapters for BrowserAct and Ego Browser only when their local CLIs are
+actually installed. See [docs/BROWSER_BACKENDS.md](docs/BROWSER_BACKENDS.md).
+
 Release tracks: Current stable line: Agent Failure Doctor v6.1.0 Composite
 Diagnosis Runtime Triage Release; previous stable line: Agent Failure Doctor
 v6.0.0 Mobile Automation Stable Standardization Release; previous P95 stable line:
