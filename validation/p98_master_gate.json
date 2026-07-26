@@ -5,7 +5,7 @@
   "ecosystem_score_excluded": true,
   "controlled_maturity_score": 98,
   "current_stable_line": "v6.3.2",
-  "previous_stable_line": "v6.2.0",
+  "previous_stable_line": "v6.3.1",
   "p95_core_triage_gate_status": "pass",
   "pillars": {
     "knowledge_base": {

@@ -828,7 +828,7 @@ def build_payload() -> dict[str, Any]:
         "ecosystem_score_excluded": True,
         "controlled_maturity_score": controlled_maturity_score,
         "current_stable_line": "v6.3.2" if overall_status == "pass" else "v6.3.1",
-        "previous_stable_line": "v6.2.0",
+        "previous_stable_line": "v6.3.1",
         "p95_core_triage_gate_status": p95_status,
         "pillars": pillars,
         "global_forbidden_output_count": total_forbidden,

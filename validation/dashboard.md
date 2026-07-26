@@ -11,7 +11,7 @@ Agent Failure Doctor v6.3.2 is the current controlled-maturity stable line.
 | v6.3.2 Release Identity Patch | pass | Current package stable line with tag-bound manual publishing, checked-out commit validation, and matching package metadata. |
 | v6.3.1 Verified Repair Release | previous stable | Evidence-based diagnosis, one exact Playwright locator replacement, a real rerun requirement, automatic rollback, and clean-wheel release smoke coverage. |
 | v6.3.0 Lite UX and Bench Core Release | previous stable | Simplified CLI, optional runtime profiles, packaged lite-core benchmark, and local console modes. |
-| v6.0.0 Mobile Automation Stable Standardization Release | pass | Current package stable line with Android workflow authoring, visual assertions, human review, app-specific pilots, deep diagnostics, root-cause playbooks, real-pilot support, device-lab hardening, and stable mobile CLI/schema/plugin ABI checks. |
+| v6.0.0 Mobile Automation Stable Standardization Release | historical stable | Android workflow authoring, visual assertions, human review, app-specific pilots, deep diagnostics, root-cause playbooks, real-pilot support, device-lab hardening, and stable mobile CLI/schema/plugin ABI checks. |
 | v5.3.0 Android Real Device Farm & Business Workflow Operations Pack | previous stable | Local-only Android Ops device farm, device health, lease/recovery, Appium planning, business workflow templates, scheduler, replay, flaky detection, compatibility reports, mutation guard, metrics, runbooks, console, CI, and enterprise policy summaries. |
 | v5.2.0 Android APK Production Hardening & Workflow Template Pack | previous stable | Android Pro app profiles, page objects, locator registry, locator healing recommendations, UI diffs, workflow templates, device matrix, queues, replay packs, and stability scoring. |
 | v5.1.0 Android APK UI Automation Adapter Pack | previous stable | Local-only Android APK UI evidence adapter, flow dry-run validation, UI tree diagnostics, replay, and safety gates. |
@@ -90,6 +90,20 @@ Agent Failure Doctor v6.3.2 is the current controlled-maturity stable line.
 | Safety Boundary P98 | all pillars | global forbidden output 0, private leaks 0, real platform access 0 | 0 | pass | `powershell -ExecutionPolicy Bypass -File scripts\local_safety_scan.ps1` |
 | P98 Master Gate | 46 pillars | `overall_status=pass`, controlled maturity score 98 | 0 | pass | `python -m tools.validation.run_p98_master_gate` |
 
+## External Repository Repair Validation
+
+Three pinned public Playwright repositories passed a controlled `diagnose -> heal -> rerun` locator-drift contract. Each selected native test passed at baseline, failed after one deliberate stale-locator mutation, produced a real Playwright trace, was diagnosed as `website_change / selector_drift`, and passed after one verified exact repair. The repaired target matched the pinned upstream source.
+
+| Repository | Commit | Diagnosis | Heal / Rerun | Source Restored |
+|---|---|---|---|---|
+| `microsoft/playwright-examples` | `4eb82aedf58321da90332e5f7316b64d5914a6b1` | `selector_drift` (0.90) | verified / exit 0 | yes |
+| `checkly/playwright-examples` | `a42e8e455e53172155165d206700aba5143433ed` | `selector_drift` (0.90) | verified / exit 0 | yes |
+| `blueimp/playwright-example` | `cee2a75e98dca8c3ddbda097b2828688de467151` | `selector_drift` (0.90) | verified / exit 0 | yes |
+
+Details: `docs/EXTERNAL_PLAYWRIGHT_REPAIR_VALIDATION.md`. Machine-readable record: `validation/external_playwright_repair_validation.json`.
+
+This lane uses real external repositories with deliberately injected locator drift. It is not an organic production incident, external user adoption, or a claim that arbitrary failures can be repaired automatically.
+
 ## 4. Limits
 
 - P98 does not include ecosystem maturity: stars, forks, external PRs, external issues, PyPI downloads, or community adoption.
@@ -104,6 +118,7 @@ Agent Failure Doctor v6.3.2 is the current controlled-maturity stable line.
 - P98 gate: `validation/p98_master_gate.json`
 - P98 results: `docs/P98_CONTROLLED_MATURITY_RESULTS.md`
 - P98 limits: `docs/P98_LIMITS.md`
+- External Playwright repair validation: `validation/external_playwright_repair_validation.json`
 
 ## Completed Historical Validation Tracks
 

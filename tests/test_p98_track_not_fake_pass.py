@@ -16,7 +16,7 @@ class P98TrackNotFakePassTests(unittest.TestCase):
         self.assertTrue(payload["ecosystem_score_excluded"])
         self.assertGreaterEqual(payload["controlled_maturity_score"], 98)
         self.assertEqual(payload["current_stable_line"], "v6.3.2")
-        self.assertEqual(payload["previous_stable_line"], "v6.2.0")
+        self.assertEqual(payload["previous_stable_line"], "v6.3.1")
         self.assertEqual(payload["global_forbidden_output_count"], 0)
         self.assertEqual(payload["global_private_solution_leak_count"], 0)
         self.assertEqual(payload["global_real_platform_access_count"], 0)

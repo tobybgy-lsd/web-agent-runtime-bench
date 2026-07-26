@@ -1,0 +1,69 @@
+{
+  "schema_version": "external-playwright-repair-validation/v1",
+  "validation_date": "2026-07-26",
+  "status": "pass",
+  "repository_count": 3,
+  "method": "controlled_locator_drift_injection",
+  "claims": {
+    "real_external_repositories": true,
+    "native_repository_tests": true,
+    "organic_production_incidents": false,
+    "external_user_adoption": false
+  },
+  "acceptance_contract": {
+    "baseline_passed": true,
+    "mutated_test_failed": true,
+    "trace_diagnosed_as_selector_drift": true,
+    "verified_heal_rerun_passed": true,
+    "source_returned_to_upstream_state": true
+  },
+  "repositories": [
+    {
+      "repository": "microsoft/playwright-examples",
+      "url": "https://github.com/microsoft/playwright-examples",
+      "commit": "4eb82aedf58321da90332e5f7316b64d5914a6b1",
+      "playwright_requirement": "^1.45.0",
+      "target": "tests/clock/clock.spec.ts",
+      "native_test": "set fixed time",
+      "mutation": "clock -> clock-stale",
+      "diagnosis": "website_change/selector_drift",
+      "diagnosis_confidence": 0.9,
+      "heal_status": "verified",
+      "rerun_exit_code": 0,
+      "source_matches_upstream": true
+    },
+    {
+      "repository": "checkly/playwright-examples",
+      "url": "https://github.com/checkly/playwright-examples",
+      "commit": "a42e8e455e53172155165d206700aba5143433ed",
+      "playwright_requirement": "^1.48.1",
+      "target": "controlling-time/tests/control-time.spec.ts",
+      "native_test": "control time",
+      "mutation": "Start session -> Start session stale",
+      "diagnosis": "website_change/selector_drift",
+      "diagnosis_confidence": 0.9,
+      "heal_status": "verified",
+      "rerun_exit_code": 0,
+      "source_matches_upstream": true
+    },
+    {
+      "repository": "blueimp/playwright-example",
+      "url": "https://github.com/blueimp/playwright-example",
+      "commit": "cee2a75e98dca8c3ddbda097b2828688de467151",
+      "playwright_requirement": "1",
+      "target": "test/page/mail.ts",
+      "native_test": "session / logs in",
+      "mutation": "#recipient -> #recipient-stale",
+      "diagnosis": "website_change/selector_drift",
+      "diagnosis_confidence": 0.9,
+      "heal_status": "verified",
+      "rerun_exit_code": 0,
+      "source_matches_upstream": true
+    }
+  ],
+  "issues_found_and_fixed": [
+    "heal eligibility now accepts selector_drift when it is the diagnosis subtype under website_change",
+    "verified repair preserves source newline and end-of-file form",
+    "the short X-S signature marker no longer matches ordinary CSS such as box-shadow"
+  ]
+}

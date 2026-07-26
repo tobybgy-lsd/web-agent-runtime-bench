@@ -53,10 +53,13 @@ def execute_verified_locator_repair(
     project = project.expanduser().resolve()
     out_dir = out_dir.expanduser().resolve()
     command = _normalized_command(test_command)
-    failure_type = str(
-        diagnosis.get("failure_type")
-        or diagnosis.get("technical_category")
-        or "unknown"
+    diagnosis_types = [
+        str(diagnosis.get(key) or "")
+        for key in ("failure_type", "technical_category", "subtype")
+    ]
+    failure_type = next(
+        (value for value in diagnosis_types if value in ALLOWED_FAILURE_TYPES),
+        next((value for value in diagnosis_types if value), "unknown"),
     )
     if not project.is_dir():
         raise HealBlocked(f"project directory not found: {project}")
@@ -71,7 +74,7 @@ def execute_verified_locator_repair(
             "target has uncommitted changes; commit/stash it or pass --allow-dirty-target"
         )
 
-    original = source.read_text(encoding="utf-8")
+    original = _read_source(source)
     occurrences = original.count(old_locator)
     if occurrences != 1:
         raise HealBlocked(
@@ -84,7 +87,7 @@ def execute_verified_locator_repair(
     report_path = out_dir / "heal_report.json"
     out_dir.mkdir(parents=True, exist_ok=True)
     backup.parent.mkdir(parents=True, exist_ok=True)
-    backup.write_text(original, encoding="utf-8")
+    backup.write_bytes(original.encode("utf-8"))
     diff_path.write_text(
         "".join(
             difflib.unified_diff(
@@ -139,7 +142,7 @@ def execute_verified_locator_repair(
             cwd=project,
         )
     except OSError as exc:
-        current = source.read_text(encoding="utf-8")
+        current = _read_source(source)
         source_unchanged_by_test = _sha256_text(current) == _sha256_text(patched)
         report["test"] = {
             "configured": True,
@@ -169,7 +172,7 @@ def execute_verified_locator_repair(
         _write_json(report_path, report)
         _write_markdown(out_dir / "heal_report.md", report)
         return report
-    current = source.read_text(encoding="utf-8")
+    current = _read_source(source)
     source_unchanged_by_test = _sha256_text(current) == _sha256_text(patched)
     exit_code = int(run_result["exit_code"])
     report["test"] = {
@@ -258,7 +261,7 @@ def _resolve_single_source(project: Path, old_locator: str, target: Path | None)
         if any(part in SKIP_DIRS for part in relative.parts[:-1]):
             continue
         try:
-            text = path.read_text(encoding="utf-8")
+            text = _read_source(path)
         except (OSError, UnicodeError):
             continue
         if old_locator in text:
@@ -308,8 +311,12 @@ def _git_target_is_dirty(project: Path, source: Path) -> bool:
 
 def _atomic_write(path: Path, text: str) -> None:
     temporary = path.with_name(f".{path.name}.failure-doctor-{os.getpid()}.tmp")
-    temporary.write_text(text, encoding="utf-8")
+    temporary.write_bytes(text.encode("utf-8"))
     temporary.replace(path)
+
+
+def _read_source(path: Path) -> str:
+    return path.read_bytes().decode("utf-8")
 
 
 def _sha256_text(text: str) -> str:

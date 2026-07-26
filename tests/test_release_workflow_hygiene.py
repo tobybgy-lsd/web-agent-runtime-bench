@@ -75,6 +75,15 @@ class ReleaseWorkflowHygieneTests(unittest.TestCase):
         self.assertTrue(release_notes.exists())
         self.assertIn("Release Identity Patch", release_notes.read_text(encoding="utf-8"))
 
+    def test_secondary_release_labels_do_not_claim_current_status(self) -> None:
+        readme_zh = (ROOT / "README.zh-CN.md").read_text(encoding="utf-8")
+        dashboard = (ROOT / "validation" / "dashboard.md").read_text(encoding="utf-8")
+        self.assertIn("上一稳定版本：v6.3.1 Verified Repair Release", readme_zh)
+        self.assertNotIn(
+            "v6.0.0 Mobile Automation Stable Standardization Release | pass | Current package stable line",
+            dashboard,
+        )
+
     @unittest.skipUnless(sys.version_info >= (3, 11), "release validator uses Python 3.11 tomllib")
     @patch("scripts.validate_release_identity.subprocess.run")
     def test_release_identity_requires_tagged_head_and_matching_version(self, run) -> None:
