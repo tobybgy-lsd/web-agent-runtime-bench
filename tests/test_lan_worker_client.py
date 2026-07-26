@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import json
-
-import pytest
+import tempfile
+import unittest
+from pathlib import Path
 
 from failure_doctor.lan_worker.client import LanWorkerClient, WorkerClientError
 
@@ -32,47 +33,51 @@ class FakeClient(LanWorkerClient):
         return {"status": "ok"}
 
 
-def test_run_once_uses_only_explicit_local_executor():
-    client = FakeClient()
-    observed = {}
+class LanWorkerClientTests(unittest.TestCase):
+    def test_run_once_uses_only_explicit_local_executor(self):
+        client = FakeClient()
+        observed = {}
 
-    def execute(context, payload, checkpoint):
-        observed.update({"payload": payload, "checkpoint": checkpoint})
-        context.log("running", step_id="publish")
-        context.checkpoint(3, step_id="published")
-        return {
-            "outcome": "success",
-            "success_contract": {"passed": True},
-            "result": {"draft_id": "draft-1"},
-        }
+        def execute(context, payload, checkpoint):
+            observed.update({"payload": payload, "checkpoint": checkpoint})
+            context.log("running", step_id="publish")
+            context.checkpoint(3, step_id="published")
+            return {
+                "outcome": "success",
+                "success_contract": {"passed": True},
+                "result": {"draft_id": "draft-1"},
+            }
 
-    assert client.run_once({"xhs.publish": execute}) is True
-    assert observed["payload"]["record_id"] == "rec-1"
-    assert observed["checkpoint"]["cursor"] == 2
-    completion = next(payload for route, payload in client.calls if route.endswith("/complete"))
-    assert completion["success_contract"]["passed"] is True
-    assert completion["result"]["draft_id"] == "draft-1"
+        self.assertTrue(client.run_once({"xhs.publish": execute}))
+        self.assertEqual(observed["payload"]["record_id"], "rec-1")
+        self.assertEqual(observed["checkpoint"]["cursor"], 2)
+        completion = next(payload for route, payload in client.calls if route.endswith("/complete"))
+        self.assertIs(completion["success_contract"]["passed"], True)
+        self.assertEqual(completion["result"]["draft_id"], "draft-1")
+
+    def test_missing_executor_is_a_real_failure_not_remote_shell_fallback(self):
+        client = FakeClient(task_type="unknown.command")
+
+        self.assertTrue(client.run_once({}))
+        completion = next(payload for route, payload in client.calls if route.endswith("/complete"))
+        self.assertEqual(completion["outcome"], "failure")
+        self.assertIs(completion["retryable"], False)
+        self.assertIn("No local executor", completion["error"])
+
+    def test_loaded_state_revalidates_insecure_lan_url(self):
+        with tempfile.TemporaryDirectory() as directory:
+            state = Path(directory) / "worker.json"
+            state.write_text(json.dumps({
+                "server": "http://192.168.1.10:8765",
+                "worker_id": "worker-1",
+                "worker_token": "secret",
+                "capabilities": {},
+                "allow_insecure": False,
+            }), encoding="utf-8")
+
+            with self.assertRaisesRegex(WorkerClientError, "allow-insecure"):
+                LanWorkerClient(state)
 
 
-def test_missing_executor_is_a_real_failure_not_remote_shell_fallback():
-    client = FakeClient(task_type="unknown.command")
-
-    assert client.run_once({}) is True
-    completion = next(payload for route, payload in client.calls if route.endswith("/complete"))
-    assert completion["outcome"] == "failure"
-    assert completion["retryable"] is False
-    assert "No local executor" in completion["error"]
-
-
-def test_loaded_state_revalidates_insecure_lan_url(tmp_path):
-    state = tmp_path / "worker.json"
-    state.write_text(json.dumps({
-        "server": "http://192.168.1.10:8765",
-        "worker_id": "worker-1",
-        "worker_token": "secret",
-        "capabilities": {},
-        "allow_insecure": False,
-    }), encoding="utf-8")
-
-    with pytest.raises(WorkerClientError, match="allow-insecure"):
-        LanWorkerClient(state)
+if __name__ == "__main__":
+    unittest.main()
