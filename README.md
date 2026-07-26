@@ -8,6 +8,7 @@
 
 Diagnose Playwright failures locally, apply one scoped locator repair, and keep
 the change only when the same real test command passes.
+The verified Playwright locator repair is deliberately narrow and evidence-bound.
 
 The public core deliberately does two things:
 
@@ -41,9 +42,8 @@ repairs. A non-zero rerun restores the original file by default. It never marks
 a proposal as repaired merely because a file was edited. See
 [Verified repair contract](docs/VERIFIED_HEAL.md).
 
-Current milestone: Agent Failure Doctor v6.3 Lite UX & Bench Core Release.
-Unreleased focus: verified Playwright locator repair with automatic rollback.
-Current stable line: v6.3.0.
+Current milestone: Agent Failure Doctor v6.3.1 Verified Repair Release.
+Current stable line: v6.3.1.
 Previous stable line: Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release.
 Earlier stable line: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
 Earlier stable line: Agent Failure Doctor v3.9.0 Local Failure Knowledge Base Pack.
@@ -91,7 +91,7 @@ Specialist Android, OCR, enterprise, adapter, and LAN Worker capabilities are
 optional compatibility tracks. They are intentionally absent from the default
 help; use `failure-doctor advanced` when you actually operate those components.
 
-### Unreleased LAN Worker v1
+### Experimental LAN Worker v1
 
 The next line adds an opt-in LAN execution protocol for registered workers:
 single-use pairing, heartbeats, capability matching, persistent task leases,
