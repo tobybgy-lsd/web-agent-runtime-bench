@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 import shutil
 from dataclasses import asdict, dataclass
+from pathlib import Path
 from typing import Any
 
 
@@ -28,13 +30,29 @@ def _python_module_available(module_name: str) -> bool:
         return False
 
 
+def resolve_cli_command(command: str) -> str:
+    resolved = shutil.which(command)
+    if resolved:
+        return resolved
+    roots = [os.environ.get("UV_TOOL_BIN_DIR", ""), str(Path.home() / ".local" / "bin")]
+    suffixes = (".exe", ".cmd", ".bat", "") if os.name == "nt" else ("",)
+    for root in roots:
+        if not root:
+            continue
+        for suffix in suffixes:
+            candidate = Path(root).expanduser() / f"{command}{suffix}"
+            if candidate.is_file():
+                return str(candidate.resolve())
+    return ""
+
+
 def _cli_backend(
     backend_id: str,
     display_name: str,
     command: str,
     capabilities: tuple[str, ...],
 ) -> BrowserBackendStatus:
-    resolved = shutil.which(command)
+    resolved = resolve_cli_command(command)
     return BrowserBackendStatus(
         backend_id=backend_id,
         display_name=display_name,

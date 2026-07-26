@@ -33,14 +33,36 @@ python -m pip install "agent-failure-doctor[web-rpa]"
 playwright install chromium
 ```
 
+BrowserAct is installed separately from its official CLI package:
+
+```text
+uv tool install browser-act-cli --python 3.12
+browser-act --help
+browser-act browser list
+```
+
+`BrowserActAdapter` now provides an optional subprocess boundary for browser
+inventory, named-session open, semantic state, indexed click/input, and stable
+wait. It validates session identifiers and URLs, applies command timeouts, and
+writes only output lengths and hashes to evidence. Raw page state and typed
+values are returned to the authorized caller but are not persisted by the
+adapter. A successful CLI command remains `business_success=not_evaluated`
+until the normal flow success contract passes.
+
+The adapter performs BrowserAct's required core-skill handshake automatically
+before its first operation. The verified skill protocol is `2.0.2`; set
+`BROWSERACT_SKILL_VERSION` only when the installed CLI reports a newer official
+skill version.
+
 ## Integration order
 
 1. Keep recorded SOP execution on Playwright until a flow explicitly selects a
    different backend.
 2. Normalize every backend result into the existing step timeline, screenshot,
    DOM/snapshot, trace/log, and manual-review evidence contract.
-3. Add BrowserAct as an optional Windows adapter after CLI smoke tests cover
-   session creation, state capture, click/fill, file upload, handoff, and resume.
+3. Extend the BrowserAct adapter after local smoke tests cover session creation,
+   state capture, click/input, and stable waits. File upload, handoff, and resume
+   remain future capabilities until their exact CLI contracts are verified.
 4. Add Ego Browser after its CLI and browser runtime are available and verified
    on the target operating system.
 5. Never treat backend availability, a completed command, or a generated script
@@ -55,7 +77,7 @@ or site-specific production flows.
 
 BrowserAct's public Skills repository and Ego Lite's public repository are MIT
 licensed. This project does not vendor either implementation. It calls an
-optional locally installed CLI through a future adapter.
+optional locally installed CLI through a narrow adapter.
 
 References:
 

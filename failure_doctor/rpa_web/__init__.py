@@ -3,6 +3,12 @@
 from .models import Step, StepTarget, Task, TaskResult
 from .business_runner import PlaywrightTemplateRunner, RecordedDraftRunner, WebBusinessRunner
 from .browser_backends import BrowserBackendStatus, browser_backend_status_payload, detect_browser_backends
+from .browseract_adapter import (
+    BrowserActAdapter,
+    BrowserActCommandResult,
+    BrowserActError,
+    BrowserActUnavailableError,
+)
 from .playwright_runner import PlaywrightRealRunner
 from .templates import get_web_template, list_web_templates
 from .tasks import WebRpaTaskQueue
@@ -19,6 +25,10 @@ __all__ = [
     "WebRpaTaskQueue",
     "WebBusinessRunner",
     "BrowserBackendStatus",
+    "BrowserActAdapter",
+    "BrowserActCommandResult",
+    "BrowserActError",
+    "BrowserActUnavailableError",
     "browser_backend_status_payload",
     "detect_browser_backends",
     "get_web_template",

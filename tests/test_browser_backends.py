@@ -10,7 +10,7 @@ from failure_doctor.rpa_web.browser_backends import browser_backend_status_paylo
 
 
 class BrowserBackendTests(unittest.TestCase):
-    @patch("failure_doctor.rpa_web.browser_backends.shutil.which")
+    @patch("failure_doctor.rpa_web.browser_backends.resolve_cli_command")
     @patch("failure_doctor.rpa_web.browser_backends.importlib.util.find_spec")
     def test_detection_reports_only_locally_available_backends(self, find_spec, which) -> None:
         find_spec.return_value = object()
@@ -26,7 +26,7 @@ class BrowserBackendTests(unittest.TestCase):
         self.assertFalse(statuses["ego_browser"].available)
         self.assertIn("not found", statuses["ego_browser"].reason)
 
-    @patch("failure_doctor.rpa_web.browser_backends.shutil.which", return_value=None)
+    @patch("failure_doctor.rpa_web.browser_backends.resolve_cli_command", return_value="")
     @patch("failure_doctor.rpa_web.browser_backends.importlib.util.find_spec", return_value=None)
     def test_payload_has_no_fake_default_when_nothing_is_installed(self, _find_spec, _which) -> None:
         payload = browser_backend_status_payload()
