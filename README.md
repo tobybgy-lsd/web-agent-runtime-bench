@@ -17,9 +17,9 @@ Quickstart: `python -m pip install agent-failure-doctor`; `git clone https://git
 
 **P98 gate:** passed. P98 master gate passed.
 See [validation/dashboard.md](validation/dashboard.md) for the validation dashboard.
-Current milestone: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
-Current stable line: v6.1.0.
-Previous stable line: Agent Failure Doctor v6.0 Mobile Automation Stable Standardization Release.
+Current milestone: Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release.
+Current stable line: v6.2.0.
+Previous stable line: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
 Earlier stable line: Agent Failure Doctor v3.9.0 Local Failure Knowledge Base Pack.
 Earlier stable line: Agent Failure Doctor v4.2.0 Plugin SDK & Adapter Ecosystem Pack.
 Previous P95 stable: v2.4.1.
@@ -32,8 +32,9 @@ Previous P95 stable: v2.4.1.
 
 Optional v6.0 output: sanitized public cases, benchmark reports, adapter reports, Android APK UI evidence reports, Android Pro hardening reports, Android Ops reports, Android authoring reports, Android pilot reports, Android deep diagnostic bundles, Android playbooks, Android device-lab reports, mobile-stability reports, deployment health reports, stability reports, plugin validation reports, evidence-bound reasoning, local web console, and CI/CD gate.
 
-- Current milestone: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release
-- Current stable line: v6.1.0
+- Current milestone: Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release
+- Current stable line: v6.2.0
+- Previous stable line: Agent Failure Doctor v6.1.0 Composite Diagnosis Runtime Triage Release
 - Previous stable line: Agent Failure Doctor v6.0.0 Mobile Automation Stable Standardization Release
 - Previous stable line: Agent Failure Doctor v5.3.0 Android Real Device Farm & Business Workflow Operations Pack
 - Previous stable line: Agent Failure Doctor v5.2.0 Android APK Production Hardening & Workflow Template Pack
@@ -324,9 +325,9 @@ current backend contract keeps Playwright as the deterministic default and
 reserves adapters for BrowserAct and Ego Browser only when their local CLIs are
 actually installed. See [docs/BROWSER_BACKENDS.md](docs/BROWSER_BACKENDS.md).
 
-Release tracks: Current stable line: Agent Failure Doctor v6.1.0 Composite
-Diagnosis Runtime Triage Release; previous stable line: Agent Failure Doctor
-v6.0.0 Mobile Automation Stable Standardization Release; previous P95 stable line:
+Release tracks: Current stable line: Agent Failure Doctor v6.2.0 Local RPA Ops
+and Browser Backend Release; previous stable line: Agent Failure Doctor v6.1.0
+Composite Diagnosis Runtime Triage Release; previous P95 stable line:
 Agent Failure Doctor v2.4.1 P95 Alignment & Missing Tracks Pack.
 
 **Command groups:** diagnosis, repair planning, verification, collection, OCR evidence, visual runtime, patch proposal, fleet batch, and safe sharing.
@@ -411,10 +412,10 @@ trace/cross-framework/training/composite/handoff/batch/sanitize/auto-collector
 
 ## Distribution & Feedback
 
-v6.1.0 is the current stable technical baseline. It keeps the v5.0 Stable API /
-Schema / Plugin ABI baseline, preserves the local-only Android mobile automation
-stable line, and adds composite runtime triage for primary/secondary/downstream
-failure ordering. The v5.3 stable line includes public-safe case intake, sanitized issue packs, local
+v6.2.0 is the current stable technical baseline. It keeps the v6.1 composite
+runtime triage and Android stable lines, and adds the public-safe local RPA Ops
+console, Web Playwright runner contracts, and truthful optional browser-backend
+integration. The v5.3 stable line includes public-safe case intake, sanitized issue packs, local
 benchmark/regression gates, cross-adapter support, deployment hardening,
 documentation/demo adoption assets, and stable API/schema/plugin ABI checks on
 top of the local Plugin SDK, enterprise governance, hybrid evidence reasoning,
@@ -826,9 +827,9 @@ See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) and [docs/GITHUB_ACTION_USAGE.m
 
 ## Validation Status
 
-Current milestone: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
+Current milestone: Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release.
 
-Previous stable line: Agent Failure Doctor v6.0 Mobile Automation Stable Standardization Release.
+Previous stable line: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
 
 - 131 source-ledger records with separated `real_public_issue`, `official_doc_pattern`, and `public_inspired_sanitized` labels
 - 50 traceable real public issue records
