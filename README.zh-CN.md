@@ -56,7 +56,7 @@ python -m pip install "agent-failure-doctor[enterprise]"
 Agent Failure Doctor 是一个本地优先的自动化失败诊断工具，面向 AI Browser Agent、Playwright、爬虫脚本、RPA、截图驱动的 Computer Use 运行，以及 OCR / 文档 / 表格密集型自动化失败。
 
 - 当前里程碑：Agent Failure Doctor v6.3 Lite UX & Bench Core Release
-- 当前稳定版本：v6.3.0
+- 当前稳定版本：v6.3.1
 - 上一稳定版本：v6.2.0 Local RPA Ops & Browser Backend Release
 - 更早稳定版本：v6.1.0 Composite Diagnosis Runtime Triage Release
 - 上一稳定版本：v6.0.0 Mobile Automation Stable Standardization Release

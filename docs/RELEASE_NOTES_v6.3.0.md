@@ -18,6 +18,9 @@ and a benchmark that exercises real diagnosis code against packaged evidence.
   latency metrics to benchmark reports.
 - Added a restrained three-action console start page and server-owned console
   modes for lite, diagnosis, benchmark, and full operation.
+- Added `failure-doctor heal` for one explicit Playwright locator replacement,
+  a required real rerun, automatic rollback on failure, and before/after
+  evidence. Only a passing rerun is reported as `verified`.
 
 ## Install
 
@@ -48,7 +51,7 @@ powershell -ExecutionPolicy Bypass -File scripts\local_safety_scan.ps1
 
 ## RC validation results
 
-- Full public test suite: `647 tests passed, 4 skipped`.
+- Full public test suite after the verified-repair merge: `653 tests passed, 4 skipped, 333 subtests passed`.
 - Focused lite CLI, benchmark, and console contract suite: `19 tests passed`.
 - P98 master gate: passed at controlled maturity score `98`, with zero global
   forbidden output, private solution leak, real-platform access, active probe,
@@ -57,7 +60,8 @@ powershell -ExecutionPolicy Bypass -File scripts\local_safety_scan.ps1
 - Package private-content scan: passed with `0` findings.
 - Local safety scan: passed.
 - Clean `--no-deps` wheel installation: version `6.3.0`; `--help`, `doctor`,
-  and the packaged eight-case `lite-core` benchmark all passed.
+  `diagnose`, verified `heal`, and the packaged eight-case `lite-core`
+  benchmark all passed.
 - Real Edge UI check at 1440x900 and 390x844: the three-action start page
   rendered without overlap, the benchmark button generated a real report, and
   browser console errors/warnings were zero.

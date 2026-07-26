@@ -1,9 +1,11 @@
 # Changelog
 
-> Current package stable line: v6.3.0.
+> Current package stable line: v6.3.1.
 > v4.2.0 remains the previous plugin SDK stable release, v4.1.0 remains the previous enterprise governance stable release, and v2.4.1 remains the previous P95 stable release. Ecosystem maturity is tracked separately from P98 controlled maturity.
 
 ## Unreleased
+
+## v6.3.1
 
 - Added `failure-doctor heal`, a conservative Playwright locator repair loop that joins diagnosis, one exact source edit, a real rerun, and before/after evidence.
 - Added automatic source backup and rollback when the verification command fails.
@@ -11,6 +13,10 @@
 - Blocked unsupported failure types, ambiguous matches, path escapes, symlink targets, and dirty Git targets unless the caller explicitly opts in.
 - Refocused the default CLI and README first screen on diagnosis, verified repair, the offline benchmark, and the local console; specialist tracks remain available under `advanced`.
 - Added unit and CLI coverage for successful reruns, failed reruns, automatic rollback, ambiguity blocking, and diagnosis eligibility.
+- Corrected the validation dashboard and release documentation to match the package stable line.
+- Limited benchmark push runs to `main`, removed duplicate tag/release publication triggers, and added Python 3.10 and 3.11 coverage on Ubuntu.
+- Added a release gate that installs the built wheel into a clean environment and runs `doctor`, `diagnose`, verified `heal`, and `bench` before publishing.
+- Upgraded official GitHub Actions to Node.js 24 runtime versions.
 
 ## v6.3.0
 

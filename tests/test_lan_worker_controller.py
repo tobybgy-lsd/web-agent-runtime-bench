@@ -5,7 +5,7 @@ import hashlib
 import json
 import tempfile
 import unittest
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from failure_doctor.lan_worker.controller import LanWorkerController, WorkerProtocolError
@@ -13,7 +13,7 @@ from failure_doctor.lan_worker.controller import LanWorkerController, WorkerProt
 
 class Clock:
     def __init__(self) -> None:
-        self.value = datetime(2026, 7, 26, 8, 0, tzinfo=UTC)
+        self.value = datetime(2026, 7, 26, 8, 0, tzinfo=timezone.utc)
 
     def __call__(self) -> datetime:
         return self.value
