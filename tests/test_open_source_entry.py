@@ -13,14 +13,15 @@ class OpenSourceEntryTests(unittest.TestCase):
 
         for phrase in (
             "# Agent Failure Doctor",
-            "Local-first failure diagnosis lifecycle tool for AI browser automation, Playwright, crawler, RPA, and business automation failures.",
-            "trace.zip / error.log / console.txt / network.json / probe_report.json / screenshot metadata / user_description.txt",
-            "diagnosis, evidence, next action, repair suggestions, GitHub issue draft, Codex fix prompt.",
+            "Diagnose Playwright failures locally, apply one scoped locator repair",
+            "Turn a trace, log, screenshot, or failed-run directory into an evidence report.",
+            "truthful `verified`, `failed_rolled_back`, or `manual_restore_required` result.",
             "git clone https://github.com/tobybgy-lsd/web-agent-runtime-bench.git",
             "cd web-agent-runtime-bench",
             "python -m pip install agent-failure-doctor",
             "failure-doctor diagnose .\\examples\\failed_runs\\proxy_network_error --out .\\report",
-            "failure-doctor plan .\\report --out .\\fix_plan",
+            "failure-doctor heal .\\test-results\\failed-case",
+            "--test-command npx playwright test tests\\checkout.spec.ts",
         ):
             self.assertIn(" ".join(phrase.split()), normalized_opening)
 
@@ -77,4 +78,3 @@ class OpenSourceEntryTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

@@ -11,6 +11,7 @@ from typing import Any
 
 LITE_COMMANDS = (
     ("diagnose", "Diagnose a trace, log, screenshot, or failure directory"),
+    ("heal", "Patch one Playwright locator and keep it only after a passing rerun"),
     ("bench", "Run the built-in evidence-based Web Agent benchmark"),
     ("console", "Open the local Web console"),
     ("doctor", "Check which optional capability profiles are ready"),

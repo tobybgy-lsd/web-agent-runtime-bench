@@ -1,4 +1,4 @@
-﻿# Agent Failure Doctor
+# Agent Failure Doctor
 
 [中文文档](README.zh-CN.md)
 
@@ -6,30 +6,43 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)
 
-Local-first failure diagnosis lifecycle tool for AI browser automation,
-Playwright, crawler, RPA, and business automation failures.
+Diagnose Playwright failures locally, apply one scoped locator repair, and keep
+the change only when the same real test command passes.
 
-**Input:** trace.zip / error.log / console.txt / network.json / probe_report.json / screenshot metadata / user_description.txt / visual_run / OCR or document evidence.
+The public core deliberately does two things:
 
-**Output:** diagnosis, evidence, next action, repair suggestions, GitHub issue draft, Codex fix prompt.
+1. Turn a trace, log, screenshot, or failed-run directory into an evidence report.
+2. Repair an explicitly supplied stale locator, rerun the real test, and emit a
+   truthful `verified`, `failed_rolled_back`, or `manual_restore_required` result.
 
 ```powershell
 git clone https://github.com/tobybgy-lsd/web-agent-runtime-bench.git
 cd web-agent-runtime-bench
 python -m pip install agent-failure-doctor
 failure-doctor diagnose .\examples\failed_runs\proxy_network_error --out .\report
-failure-doctor plan .\report --out .\fix_plan
+failure-doctor bench
 ```
 
-**Lifecycle commands:** `diagnose` / `plan` / `verify` / `run`.
-**Classic lifecycle:** diagnose -> plan -> AI handoff / patch proposal -> verify -> sanitize/share.
-**Share/adapt commands:** `sanitize` / `adapt`.
-**Bootstrap command:** `failure-doctor agent-bootstrap`.
-**Patch command:** `failure-doctor propose-patch`.
-**Fleet command:** `failure-doctor batch`.
-Compatibility track: Agent Failure Doctor v4.2.0 Plugin SDK & Adapter Ecosystem Pack.
+## Verified locator repair
+
+```powershell
+failure-doctor heal .\test-results\failed-case `
+  --project . `
+  --target tests\checkout.spec.ts `
+  --old-locator "button.old-submit" `
+  --new-locator "button[data-testid=submit]" `
+  --out .\heal-report `
+  --test-command npx playwright test tests\checkout.spec.ts
+```
+
+The command writes the diagnosis, exact diff, source backup, sanitized command
+logs, exit code, and verification report. It blocks ambiguous or unsupported
+repairs. A non-zero rerun restores the original file by default. It never marks
+a proposal as repaired merely because a file was edited. See
+[Verified repair contract](docs/VERIFIED_HEAL.md).
 
 Current milestone: Agent Failure Doctor v6.3 Lite UX & Bench Core Release.
+Unreleased focus: verified Playwright locator repair with automatic rollback.
 Current stable line: v6.3.0.
 Previous stable line: Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release.
 Earlier stable line: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
@@ -47,13 +60,14 @@ Install only the local diagnosis and benchmark core:
 python -m pip install agent-failure-doctor
 failure-doctor doctor
 failure-doctor diagnose .\examples\failed_runs\proxy_network_error --out .\report
+failure-doctor heal --help
 failure-doctor bench
 failure-doctor console
 ```
 
-The default CLI promotes only five entries: `diagnose`, `bench`, `console`,
-`doctor`, and `advanced`. The existing full command set remains available under
-`failure-doctor advanced` and through its original command names.
+The default CLI promotes only six entries: `diagnose`, `heal`, `bench`,
+`console`, `doctor`, and `advanced`. The existing full command set remains
+available under `failure-doctor advanced` and through its original command names.
 
 Install optional capabilities only where they run:
 
@@ -64,49 +78,18 @@ python -m pip install "agent-failure-doctor[ocr-paddle]"
 python -m pip install "agent-failure-doctor[enterprise]"
 ```
 
-Focused console modes are available with `--mode lite`, `diagnose`, `bench`,
-or `full`. The built-in `lite-core` benchmark is offline and uses packaged,
-sanitized failure artifacts; it does not access real commerce or ERP systems.
-Challenge/CAPTCHA cases are detection and manual-handoff tests, not bypasses.
-
-Classic quickstart: `failure-doctor diagnose .\examples\failed_runs\proxy_network_error --out .\report`; `failure-doctor plan .\report --out .\fix_plan`; `failure-doctor propose-patch --repo . --report .\report --out .\patch_plan`; `failure-doctor agent-bootstrap --target all --project .`.
-
-Earlier stable line: Agent Failure Doctor v4.2.0 Plugin SDK & Adapter Ecosystem Pack.
-Previous P95 stable: v2.4.1.
+The built-in `lite-core` benchmark is offline and uses packaged, sanitized
+failure artifacts. Challenge/CAPTCHA cases are detection and manual-handoff
+tests, not bypasses.
 
 **Lifecycle commands:** `diagnose` / `plan` / `verify` / `run`.
-
 **Classic lifecycle:** diagnose -> plan -> AI handoff / patch proposal -> verify -> sanitize/share.
+Compatibility track: Agent Failure Doctor v4.2.0 Plugin SDK & Adapter Ecosystem Pack.
+Previous P95 stable: v2.4.1.
 
-**Key commands:** `failure-doctor propose-patch`; `failure-doctor batch`; `sanitize` / `adapt`.
-
-Optional v6.0 output: sanitized public cases, benchmark reports, adapter reports, Android APK UI evidence reports, Android Pro hardening reports, Android Ops reports, Android authoring reports, Android pilot reports, Android deep diagnostic bundles, Android playbooks, Android device-lab reports, mobile-stability reports, deployment health reports, stability reports, plugin validation reports, evidence-bound reasoning, local web console, and CI/CD gate.
-
-- Current milestone: Agent Failure Doctor v6.3 Lite UX & Bench Core Release
-- Current stable line: v6.3.0
-- Previous stable line: Agent Failure Doctor v6.2.0 Local RPA Ops & Browser Backend Release
-- Previous stable line: Agent Failure Doctor v6.1.0 Composite Diagnosis Runtime Triage Release
-- Previous stable line: Agent Failure Doctor v6.0.0 Mobile Automation Stable Standardization Release
-- Previous stable line: Agent Failure Doctor v5.3.0 Android Real Device Farm & Business Workflow Operations Pack
-- Previous stable line: Agent Failure Doctor v5.2.0 Android APK Production Hardening & Workflow Template Pack
-- Previous stable line: Agent Failure Doctor v5.1.0 Android APK UI Automation Adapter Pack
-- Previous stable line: Agent Failure Doctor v5.0.0 Stable API / Schema / Plugin ABI Standardization Release
-- Earlier stable line: Agent Failure Doctor v4.3.0 Real User Case Program & Public Benchmark Pack
-- Previous stable line: Agent Failure Doctor v4.2.0 Plugin SDK & Adapter Ecosystem Pack
-- Earlier stable line: Agent Failure Doctor v4.1.0 Enterprise Governance & Role-Based Console Pack
-- Earlier stable line: Agent Failure Doctor v4.0.0 Hybrid Evidence Reasoning Pack
-- Earlier stable line: Agent Failure Doctor v3.9.0 Local Failure Knowledge Base Pack (v3.9 Local Failure Knowledge Base Pack)
-- Previous P95 stable line: Agent Failure Doctor v2.4.1 P95 Alignment & Missing Tracks Pack
-
-**Classic lifecycle:** diagnose -> plan -> AI handoff / patch proposal -> verify -> sanitize/share.
-
-**Patch command:** `failure-doctor propose-patch`.
-
-**Share/adapt commands:** `sanitize` / `adapt`.
-
-**Fleet command:** `failure-doctor batch`.
-
-**Core commands:** `diagnose` / `plan` / `verify` / `run`; `android`; `android-pro`; `android-ops`; `android-author`; `android-pilot`; `android-dx`; `android-playbook`; `android-real-pilot`; `android-lab`; `mobile-stability`; `case`; `issue-pack`; `benchmark`; `adapter`; `deploy`; `stability`; `plugin`; `reason` / `root-cause` / `causal-chain`; `agent-bootstrap`; `sanitize` / `adapt`; `ocr-evidence`; `visual-runtime`; `regulated-eval`; `full-chain-eval`; `console`; `ci`; `kb`; `failure-doctor propose-patch`; `failure-doctor batch`.
+Specialist Android, OCR, enterprise, adapter, and LAN Worker capabilities are
+optional compatibility tracks. They are intentionally absent from the default
+help; use `failure-doctor advanced` when you actually operate those components.
 
 ### Unreleased LAN Worker v1
 
