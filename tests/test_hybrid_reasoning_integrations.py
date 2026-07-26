@@ -50,13 +50,14 @@ class HybridReasoningIntegrationTests(unittest.TestCase):
                 reasoner="mock_reasoner",
             )
 
-            status, _headers, body = app.handle("GET", "/api/status", {}, b"")
+            headers = {"X-Console-Token": app.token}
+            status, _headers, body = app.handle("GET", "/api/status", headers, b"")
             payload = json.loads(body.decode("utf-8"))
             self.assertEqual(status, 200)
             self.assertEqual(payload["hybrid_reasoning"]["enabled"], True)
             self.assertEqual(payload["hybrid_reasoning"]["reasoner"], "mock_reasoner")
 
-            status, _headers, body = app.handle("GET", "/api/reasoning/status", {}, b"")
+            status, _headers, body = app.handle("GET", "/api/reasoning/status", headers, b"")
             payload = json.loads(body.decode("utf-8"))
             self.assertEqual(status, 200)
             self.assertEqual(payload["status"], "ok")
@@ -65,4 +66,3 @@ class HybridReasoningIntegrationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

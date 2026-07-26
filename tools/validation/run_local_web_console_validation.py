@@ -59,7 +59,8 @@ def main() -> int:
         workspace = root / "console-workspace"
         app = create_console_app(workspace=workspace, host="127.0.0.1", port=8765)
 
-        status, _headers, body = app.handle("GET", "/api/status", {}, b"")
+        auth_headers = {"X-Console-Token": app.token}
+        status, _headers, body = app.handle("GET", "/api/status", auth_headers, b"")
         status_payload = json.loads(body.decode("utf-8"))
         cases.append({"id": "status_route", "pass": status == 200 and status_payload["local_only"]})
 
@@ -105,7 +106,7 @@ def main() -> int:
                 }
             )
 
-        status, _headers, body = app.handle("GET", "/api/reports", {}, b"")
+        status, _headers, body = app.handle("GET", "/api/reports", auth_headers, b"")
         report_index = json.loads(body.decode("utf-8")).get("reports", [])
         cases.append({"id": "report_index_populated", "pass": status == 200 and len(report_index) >= 90})
 
