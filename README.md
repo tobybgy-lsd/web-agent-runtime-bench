@@ -65,6 +65,8 @@ fencing tokens, ordered logs, checkpoints, verified evidence upload, and
 truthful completion contracts. Workers execute only locally configured
 `task_type=module:function` allowlist entries; the controller cannot send an
 arbitrary shell command. See [LAN Worker v1](docs/LAN_WORKER_V1.md).
+Existing RPA masters can use the lifecycle and preflight contract in
+[LAN Worker Adapter SDK](docs/LAN_WORKER_ADAPTER_GUIDE.md).
 
 ### v6.1 Composite Diagnosis Runtime Triage
 

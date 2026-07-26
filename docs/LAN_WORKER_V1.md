@@ -131,6 +131,12 @@ The current master script remains responsible for the actual browser/Appium
 execution. The adapter supplies observability, checkpointing, evidence, and a
 truthful completion result.
 
+For a managed lifecycle with local preflight checks, graceful stop, health and
+progress polling, automatic evidence directories, and strict success checks,
+use the Adapter SDK and JSON configuration described in
+[`LAN_WORKER_ADAPTER_GUIDE.md`](LAN_WORKER_ADAPTER_GUIDE.md). The direct
+three-argument executor above remains supported for backward compatibility.
+
 ## Enqueue a task
 
 ```powershell

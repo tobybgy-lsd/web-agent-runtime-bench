@@ -8,7 +8,7 @@ import platform
 import sys
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Callable
@@ -56,6 +56,22 @@ class WorkerContext:
     lease_id: str
     fence_token: int
     _log_seq: int = 0
+    task_id: str = "task"
+    attempt: int = 1
+    _stop_event: threading.Event = field(default_factory=threading.Event, repr=False)
+    _stop_reason: str = ""
+
+    @property
+    def stop_requested(self) -> bool:
+        return self._stop_event.is_set()
+
+    @property
+    def stop_reason(self) -> str:
+        return self._stop_reason
+
+    def request_stop(self, reason: str) -> None:
+        self._stop_reason = reason
+        self._stop_event.set()
 
     def log(self, message: str, *, level: str = "info", step_id: str = "") -> None:
         self._log_seq += 1
@@ -266,7 +282,14 @@ class LanWorkerClient:
             return False
         task_type = str(task.get("task_type") or "")
         executor = executors.get(task_type)
-        context = WorkerContext(self, lease["lease_id"], int(lease["fence_token"]), int(lease.get("last_log_seq") or 0))
+        context = WorkerContext(
+            self,
+            lease["lease_id"],
+            int(lease["fence_token"]),
+            int(lease.get("last_log_seq") or 0),
+            str(task.get("task_id") or "task"),
+            int(task.get("attempt") or lease.get("attempt") or 1),
+        )
         if executor is None:
             self._post(
                 f"/api/worker/v1/leases/{lease['lease_id']}/complete",
@@ -291,13 +314,22 @@ class LanWorkerClient:
                     )
                 except Exception as exc:  # stored and surfaced after executor returns
                     renew_error.append(exc)
+                    context.request_stop("lease_renewal_failed")
                     stop_renew.set()
 
-        renew_thread = threading.Thread(target=renew_loop, name="lan-worker-lease-renew", daemon=True)
+        renew_thread = threading.Thread(
+            target=renew_loop,
+            name="lan-worker-lease-renew",
+            daemon=True,
+        )
         renew_thread.start()
         try:
             context.log(f"Starting local executor for {task_type}")
-            result = executor(context, dict(task.get("payload") or {}), dict(task.get("checkpoint") or {})) or {}
+            result = executor(
+                context,
+                dict(task.get("payload") or {}),
+                dict(task.get("checkpoint") or {}),
+            ) or {}
             if renew_error:
                 raise WorkerClientError(f"Lease renewal failed: {renew_error[-1]}")
             evidence_paths = [str(item) for item in result.get("evidence_paths", [])]
