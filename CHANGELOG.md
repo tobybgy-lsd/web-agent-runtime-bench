@@ -1,9 +1,16 @@
 # Changelog
 
-> Current package stable line: v6.3.1.
+> Current package stable line: v6.3.2.
 > v4.2.0 remains the previous plugin SDK stable release, v4.1.0 remains the previous enterprise governance stable release, and v2.4.1 remains the previous P95 stable release. Ecosystem maturity is tracked separately from P98 controlled maturity.
 
 ## Unreleased
+
+## v6.3.2
+
+- Corrected stale v6.2 release language in the lower README sections and the published package description.
+- Required manual PyPI publication to name an existing GitHub Release tag instead of building from the current branch.
+- Added release identity validation that requires the checked-out commit to carry the requested tag and the tag version to match `pyproject.toml`.
+- Ensured release-triggered and manual publication both check out the release tag before source tests, artifact scans, clean-wheel smoke tests, and upload.
 
 ## v6.3.1
 

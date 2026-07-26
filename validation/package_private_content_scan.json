@@ -1,9 +1,9 @@
 {
-  "version": "v6.3.1",
+  "version": "v6.3.2",
   "status": "pass",
   "archives_scanned": [
-    "agent_failure_doctor-6.3.1-py3-none-any.whl",
-    "agent_failure_doctor-6.3.1.tar.gz"
+    "agent_failure_doctor-6.3.2-py3-none-any.whl",
+    "agent_failure_doctor-6.3.2.tar.gz"
   ],
   "private_content_found": 0,
   "findings": [],

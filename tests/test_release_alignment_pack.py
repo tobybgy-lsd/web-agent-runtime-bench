@@ -11,7 +11,7 @@ class ReleaseAlignmentPackTests(unittest.TestCase):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         opening = readme[:2200]
 
-        self.assertIn("Current milestone: Agent Failure Doctor v6.3.1 Verified Repair Release", opening)
+        self.assertIn("Current milestone: Agent Failure Doctor v6.3.2 Release Identity Patch", opening)
         self.assertIn("Earlier stable line: Agent Failure Doctor v3.9.0", opening)
         self.assertIn("P98 gate:", opening)
         self.assertNotIn("Current milestone: v0.8", opening)

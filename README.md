@@ -42,15 +42,16 @@ repairs. A non-zero rerun restores the original file by default. It never marks
 a proposal as repaired merely because a file was edited. See
 [Verified repair contract](docs/VERIFIED_HEAL.md).
 
-Current milestone: Agent Failure Doctor v6.3.1 Verified Repair Release.
-Current stable line: v6.3.1.
-Previous stable line: Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release.
-Earlier stable line: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
-Earlier stable line: Agent Failure Doctor v3.9.0 Local Failure Knowledge Base Pack.
-Previous P95 stable: v2.4.1.
+Current milestone: Agent Failure Doctor v6.3.2 Release Identity Patch.
+Current stable line: v6.3.2.
 
 **P98 gate:** passed. P98 master gate passed.
 See [validation/dashboard.md](validation/dashboard.md) for the validation dashboard.
+
+Previous stable line: Agent Failure Doctor v6.3.1 Verified Repair Release.
+Earlier stable line: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
+Earlier stable line: Agent Failure Doctor v3.9.0 Local Failure Knowledge Base Pack.
+Previous P95 stable: Agent Failure Doctor v2.4.1 P95 Alignment & Missing Tracks Pack.
 
 ## Fast path (v6.3)
 
@@ -370,10 +371,9 @@ current backend contract keeps Playwright as the deterministic default and
 reserves adapters for BrowserAct and Ego Browser only when their local CLIs are
 actually installed. See [docs/BROWSER_BACKENDS.md](docs/BROWSER_BACKENDS.md).
 
-Release tracks: Current stable line: Agent Failure Doctor v6.2.0 Local RPA Ops
-and Browser Backend Release; previous stable line: Agent Failure Doctor v6.1.0
-Composite Diagnosis Runtime Triage Release; previous P95 stable line:
-Agent Failure Doctor v2.4.1 P95 Alignment & Missing Tracks Pack.
+Release tracks: v6.3.2 Release Identity is the current package stable line;
+v6.3.1 Verified Repair and v6.3.0 Lite UX & Bench Core are previous stable
+lines. v6.2.0 is the earlier Local RPA Ops line.
 
 **Command groups:** diagnosis, repair planning, verification, collection, OCR evidence, visual runtime, patch proposal, fleet batch, and safe sharing.
 
@@ -457,10 +457,11 @@ trace/cross-framework/training/composite/handoff/batch/sanitize/auto-collector
 
 ## Distribution & Feedback
 
-v6.2.0 is the current stable technical baseline. It keeps the v6.1 composite
-runtime triage and Android stable lines, and adds the public-safe local RPA Ops
-console, Web Playwright runner contracts, and truthful optional browser-backend
-integration. The v5.3 stable line includes public-safe case intake, sanitized issue packs, local
+v6.3.2 is the current package stable baseline. It preserves the evidence-bound
+locator repair from v6.3.1 and hardens release identity so GitHub tags, checked-out
+source, package metadata, and PyPI provenance refer to the same commit. v6.3.0
+introduced the lite CLI and packaged benchmark, while v6.2.0 is the earlier Local
+RPA Ops and browser-backend line. The v5.3 stable line includes public-safe case intake, sanitized issue packs, local
 benchmark/regression gates, cross-adapter support, deployment hardening,
 documentation/demo adoption assets, and stable API/schema/plugin ABI checks on
 top of the local Plugin SDK, enterprise governance, hybrid evidence reasoning,
@@ -872,9 +873,9 @@ See [docs/INTEGRATIONS.md](docs/INTEGRATIONS.md) and [docs/GITHUB_ACTION_USAGE.m
 
 ## Validation Status
 
-Current milestone: Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release.
+Current milestone: Agent Failure Doctor v6.3.2 Release Identity Patch.
 
-Previous stable line: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
+Previous stable lines: v6.3.1 Verified Repair and v6.3.0 Lite UX & Bench Core.
 
 - 131 source-ledger records with separated `real_public_issue`, `official_doc_pattern`, and `public_inspired_sanitized` labels
 - 50 traceable real public issue records
