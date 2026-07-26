@@ -2,18 +2,43 @@
   const statusEl = document.getElementById("status");
   const reportsEl = document.getElementById("reports");
 
+  const shellTitle = document.querySelector(".topbar h1");
+  const shellSubtitle = document.querySelector(".topbar p");
+  if (shellTitle) {
+    const titleContainer = shellTitle.parentElement;
+    shellTitle.textContent = "RPA 自动化恢复运维平台";
+    if (shellSubtitle && titleContainer) {
+      shellSubtitle.textContent = "Web Agent 评测、故障诊断、RPA 录制与受控恢复";
+      titleContainer.appendChild(shellSubtitle);
+    }
+  }
+  const shellLabels = {
+    "rpa-cockpit": "诊断中心",
+    "rpa-record": "RPA 录制中心",
+    "rpa-ops": "RPA 运维中心",
+    "rpa-tickets": "RPA 工单",
+    "dashboard": "报告与证据",
+    "settings": "设置",
+  };
+  Object.entries(shellLabels).forEach(([view, label]) => {
+    const button = document.querySelector(`.sidebar button[data-view="${view}"]`);
+    if (button) button.textContent = label;
+  });
+
   // Tab switching logic
   const tabs = document.querySelectorAll(".sidebar button");
   const panels = document.querySelectorAll(".content > .panel");
 
+  function openView(targetId) {
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    tabs.forEach((tab) => tab.classList.toggle("active-tab", tab.getAttribute("data-view") === targetId));
+    panels.forEach((panel) => panel.classList.toggle("active-view", panel.id === targetId));
+  }
+
   tabs.forEach((tab) => {
     tab.addEventListener("click", () => {
-      tabs.forEach((t) => t.classList.remove("active-tab"));
-      panels.forEach((p) => p.classList.remove("active-view"));
-
-      tab.classList.add("active-tab");
-      const targetId = tab.getAttribute("data-view");
-      document.getElementById(targetId).classList.add("active-view");
+      openView(tab.getAttribute("data-view"));
     });
   });
 
@@ -59,6 +84,75 @@
       clearTimeout(timer);
     }
   }
+
+  const liteOverview = document.getElementById("lite-overview");
+  const liteBenchmarkResult = document.getElementById("lite-benchmark-result");
+  const btnLiteBenchmark = document.getElementById("btn-lite-benchmark");
+  const btnLiteRefresh = document.getElementById("btn-lite-refresh");
+
+  document.querySelectorAll("[data-open-view]").forEach((button) => {
+    button.addEventListener("click", () => openView(button.getAttribute("data-open-view")));
+  });
+
+  async function loadLiteOverview() {
+    if (!liteOverview) return;
+    try {
+      const data = await fetchJson("/api/lite/overview");
+      const latest = data.latest_benchmark;
+      const latestText = latest
+        ? `最近基准：${latest.status === "pass" ? "通过" : "未通过"} · ${latest.total_cases || 0} 项`
+        : "尚未运行基准";
+      liteOverview.innerHTML = `<span>诊断报告 <strong>${data.report_count || 0}</strong></span><span>基准记录 <strong>${data.benchmark_count || 0}</strong></span><span>${latestText}</span>`;
+    } catch (error) {
+      liteOverview.textContent = `状态读取失败：${error.message || error}`;
+    }
+  }
+
+  if (btnLiteRefresh) btnLiteRefresh.addEventListener("click", loadLiteOverview);
+  if (btnLiteBenchmark) {
+    btnLiteBenchmark.addEventListener("click", async () => {
+      btnLiteBenchmark.disabled = true;
+      if (liteBenchmarkResult) {
+        liteBenchmarkResult.hidden = false;
+        liteBenchmarkResult.textContent = "正在运行 8 项离线故障分类…";
+      }
+      try {
+        const data = await postJson("/api/lite/benchmark/run", { suite: "lite-core" }, { timeoutMs: 120000 });
+        const manifest = data.manifest || {};
+        if (liteBenchmarkResult) {
+          liteBenchmarkResult.className = `lite-result ${manifest.status === "pass" ? "lite-result-ok" : "lite-result-fail"}`;
+          liteBenchmarkResult.textContent = `基准${manifest.status === "pass" ? "通过" : "未通过"}：${manifest.total_cases || 0} 项，分类准确率 ${Math.round((manifest.classification_accuracy || 0) * 100)}%。报告：${data.report_dir}`;
+        }
+        await loadLiteOverview();
+      } catch (error) {
+        if (liteBenchmarkResult) {
+          liteBenchmarkResult.className = "lite-result lite-result-fail";
+          liteBenchmarkResult.textContent = `基准运行失败：${error.message || error}`;
+        }
+      } finally {
+        btnLiteBenchmark.disabled = false;
+      }
+    });
+  }
+
+  const consoleMode = window.CONSOLE_MODE || "lite";
+  if (consoleMode === "full") {
+    const quickTab = document.querySelector('.sidebar button[data-view="quick-start"]');
+    if (quickTab) quickTab.hidden = true;
+    openView("rpa-cockpit");
+  } else if (consoleMode === "diagnose") {
+    tabs.forEach((tab) => { tab.hidden = tab.getAttribute("data-view") !== "rpa-cockpit"; });
+    openView("rpa-cockpit");
+  } else if (consoleMode === "bench") {
+    tabs.forEach((tab) => { tab.hidden = tab.getAttribute("data-view") !== "quick-start"; });
+    document.querySelectorAll("[data-lite-role]").forEach((item) => {
+      item.hidden = item.getAttribute("data-lite-role") !== "bench";
+    });
+    openView("quick-start");
+  } else {
+    openView("quick-start");
+  }
+  loadLiteOverview();
 
   const confirmModal = document.getElementById("confirm-modal");
   const confirmModalTitle = document.getElementById("confirm-modal-title");

@@ -5,7 +5,21 @@ from typing import Any
 
 
 BENCHMARK_SCHEMA_VERSION = "failure_doctor_benchmark/v1"
-SUPPORTED_SUITES = {"public-safe", "regression"}
+SUPPORTED_SUITES = {"lite-core", "public-safe", "regression"}
+
+LITE_CORE_EXPECTATIONS = {
+    "playwright_async_hydration_product_grid": ("async_hydration_timing", None),
+    "playwright_auth_expired_login_page": ("auth_expiry", None),
+    "playwright_captcha_challenge_wall": ("anti_bot_risk", "captcha_or_challenge_page"),
+    "playwright_download_failure": ("playwright_download", "download_event"),
+    "playwright_file_chooser_upload": ("playwright_file_chooser", "upload"),
+    "playwright_popup_new_page": ("playwright_popup", "popup_page"),
+    "playwright_selector_drift_product_card": ("selector_drift", None),
+    "playwright_storage_cookie_domain_mismatch": (
+        "playwright_storage_state_context",
+        "cookie_domain_mismatch",
+    ),
+}
 
 
 def utc_now() -> str:

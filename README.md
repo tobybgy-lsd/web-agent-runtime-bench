@@ -13,14 +13,64 @@ Playwright, crawler, RPA, and business automation failures.
 
 **Output:** diagnosis, evidence, next action, repair suggestions, GitHub issue draft, Codex fix prompt.
 
-Quickstart: `python -m pip install agent-failure-doctor`; `git clone https://github.com/tobybgy-lsd/web-agent-runtime-bench.git`; `cd web-agent-runtime-bench`; `failure-doctor diagnose .\examples\failed_runs\proxy_network_error --out .\report`; `failure-doctor plan .\report --out .\fix_plan`; `failure-doctor propose-patch --repo . --report .\report --out .\patch_plan`; `failure-doctor agent-bootstrap --target all --project .`.
+```powershell
+git clone https://github.com/tobybgy-lsd/web-agent-runtime-bench.git
+cd web-agent-runtime-bench
+python -m pip install agent-failure-doctor
+failure-doctor diagnose .\examples\failed_runs\proxy_network_error --out .\report
+failure-doctor plan .\report --out .\fix_plan
+```
+
+**Lifecycle commands:** `diagnose` / `plan` / `verify` / `run`.
+**Classic lifecycle:** diagnose -> plan -> AI handoff / patch proposal -> verify -> sanitize/share.
+**Share/adapt commands:** `sanitize` / `adapt`.
+**Bootstrap command:** `failure-doctor agent-bootstrap`.
+**Patch command:** `failure-doctor propose-patch`.
+**Fleet command:** `failure-doctor batch`.
+Compatibility track: Agent Failure Doctor v4.2.0 Plugin SDK & Adapter Ecosystem Pack.
+
+Current milestone: Agent Failure Doctor v6.3 Lite UX & Bench Core Release.
+Current stable line: v6.3.0.
+Previous stable line: Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release.
+Earlier stable line: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
+Earlier stable line: Agent Failure Doctor v3.9.0 Local Failure Knowledge Base Pack.
+Previous P95 stable: v2.4.1.
 
 **P98 gate:** passed. P98 master gate passed.
 See [validation/dashboard.md](validation/dashboard.md) for the validation dashboard.
-Current milestone: Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release.
-Current stable line: v6.2.0.
-Previous stable line: Agent Failure Doctor v6.1 Composite Diagnosis Runtime Triage Release.
-Earlier stable line: Agent Failure Doctor v3.9.0 Local Failure Knowledge Base Pack.
+
+## Fast path (v6.3)
+
+Install only the local diagnosis and benchmark core:
+
+```powershell
+python -m pip install agent-failure-doctor
+failure-doctor doctor
+failure-doctor diagnose .\examples\failed_runs\proxy_network_error --out .\report
+failure-doctor bench
+failure-doctor console
+```
+
+The default CLI promotes only five entries: `diagnose`, `bench`, `console`,
+`doctor`, and `advanced`. The existing full command set remains available under
+`failure-doctor advanced` and through its original command names.
+
+Install optional capabilities only where they run:
+
+```powershell
+python -m pip install "agent-failure-doctor[web]"
+python -m pip install "agent-failure-doctor[android]"
+python -m pip install "agent-failure-doctor[ocr-paddle]"
+python -m pip install "agent-failure-doctor[enterprise]"
+```
+
+Focused console modes are available with `--mode lite`, `diagnose`, `bench`,
+or `full`. The built-in `lite-core` benchmark is offline and uses packaged,
+sanitized failure artifacts; it does not access real commerce or ERP systems.
+Challenge/CAPTCHA cases are detection and manual-handoff tests, not bypasses.
+
+Classic quickstart: `failure-doctor diagnose .\examples\failed_runs\proxy_network_error --out .\report`; `failure-doctor plan .\report --out .\fix_plan`; `failure-doctor propose-patch --repo . --report .\report --out .\patch_plan`; `failure-doctor agent-bootstrap --target all --project .`.
+
 Earlier stable line: Agent Failure Doctor v4.2.0 Plugin SDK & Adapter Ecosystem Pack.
 Previous P95 stable: v2.4.1.
 
@@ -32,8 +82,9 @@ Previous P95 stable: v2.4.1.
 
 Optional v6.0 output: sanitized public cases, benchmark reports, adapter reports, Android APK UI evidence reports, Android Pro hardening reports, Android Ops reports, Android authoring reports, Android pilot reports, Android deep diagnostic bundles, Android playbooks, Android device-lab reports, mobile-stability reports, deployment health reports, stability reports, plugin validation reports, evidence-bound reasoning, local web console, and CI/CD gate.
 
-- Current milestone: Agent Failure Doctor v6.2 Local RPA Ops & Browser Backend Release
-- Current stable line: v6.2.0
+- Current milestone: Agent Failure Doctor v6.3 Lite UX & Bench Core Release
+- Current stable line: v6.3.0
+- Previous stable line: Agent Failure Doctor v6.2.0 Local RPA Ops & Browser Backend Release
 - Previous stable line: Agent Failure Doctor v6.1.0 Composite Diagnosis Runtime Triage Release
 - Previous stable line: Agent Failure Doctor v6.0.0 Mobile Automation Stable Standardization Release
 - Previous stable line: Agent Failure Doctor v5.3.0 Android Real Device Farm & Business Workflow Operations Pack

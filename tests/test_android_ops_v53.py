@@ -20,7 +20,7 @@ from tools.validation.run_android_ops_validation import main as run_android_ops_
 class AndroidOpsV53Tests(unittest.TestCase):
     def test_cli_help_exposes_android_ops(self) -> None:
         result = subprocess.run(
-            [sys.executable, "-m", "failure_doctor", "--help"],
+            [sys.executable, "-m", "failure_doctor", "advanced"],
             text=True,
             capture_output=True,
             check=False,
@@ -85,4 +85,3 @@ class AndroidOpsV53Tests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-

@@ -508,6 +508,7 @@
   </header>
   <main class="layout">
     <nav class="sidebar" aria-label="Console sections">
+      <button data-view="quick-start" class="active-tab">快速开始</button>
       <button data-view="rpa-cockpit" class="active-tab">鈿?RPA 杩愯棰勬</button>
       <button data-view="rpa-record">馃帴 RPA 褰曞埗涓績</button>
       <button data-view="rpa-ops">鈿欙笍 RPA 杩愮淮涓績</button>
@@ -516,6 +517,38 @@
       <button data-view="settings">馃洜锔?璁剧疆</button>
     </nav>
     <section class="content">
+
+      <section id="quick-start" class="panel active-view">
+        <div class="lite-home-header">
+          <div>
+            <p class="lite-eyebrow">本地优先 · 无遥测</p>
+            <h2>今天要做什么？</h2>
+            <p>只保留三个常用入口。高级 RPA、Android、Worker 和设置仍在左侧。</p>
+          </div>
+          <button id="btn-lite-refresh" class="lite-icon-button" title="刷新状态" aria-label="刷新状态">↻</button>
+        </div>
+        <div class="lite-action-grid">
+          <button class="lite-action" data-lite-role="diagnose" data-open-view="rpa-cockpit">
+            <span class="lite-action-icon" aria-hidden="true">⌕</span>
+            <strong>诊断一次失败</strong>
+            <span>上传 Trace、日志或截图，生成有证据的诊断报告。</span>
+          </button>
+          <button class="lite-action" id="btn-lite-benchmark" data-lite-role="bench">
+            <span class="lite-action-icon" aria-hidden="true">▦</span>
+            <strong>运行 Web Agent 基准</strong>
+            <span>执行内置离线故障分类套件，不访问真实平台。</span>
+          </button>
+          <button class="lite-action" data-lite-role="reports" data-open-view="dashboard">
+            <span class="lite-action-icon" aria-hidden="true">≡</span>
+            <strong>查看报告与证据</strong>
+            <span>检查历史诊断、截图、结论和可导出材料。</span>
+          </button>
+        </div>
+        <div id="lite-overview" class="lite-overview" aria-live="polite">
+          <span>正在读取本地状态…</span>
+        </div>
+        <div id="lite-benchmark-result" class="lite-result" hidden></div>
+      </section>
 
       <!-- 鈿?Unified RPA Cockpit Tab -->
       <section id="rpa-cockpit" class="panel active-view">
