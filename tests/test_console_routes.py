@@ -67,7 +67,7 @@ class ConsoleRoutesTests(unittest.TestCase):
             html = body.decode("utf-8")
 
             self.assertEqual(status, 200)
-            self.assertIn("Agent Failure Doctor - RPA Cockpit", html)
+            self.assertIn("<title>Agent Failure Doctor</title>", html)
             self.assertNotIn(app.token, html)
             self.assertNotIn("https://", html)
             self.assertNotIn("http://", html)
@@ -76,6 +76,16 @@ class ConsoleRoutesTests(unittest.TestCase):
             self.assertIn("HttpOnly", _headers.get("Set-Cookie", ""))
             self.assertIn("SameSite=Strict", _headers.get("Set-Cookie", ""))
             self.assertIn("window.CONSOLE_CSRF_TOKEN", html)
+            self.assertIn("本地诊断 Playwright 失败", html)
+            self.assertTrue(_headers["Content-Type"].endswith("charset=utf-8"))
+
+            status, asset_headers, asset = app.handle("GET", "/static/console.js", {}, b"")
+            self.assertEqual(status, 200)
+            self.assertIn("javascript", asset_headers["Content-Type"])
+            self.assertTrue(asset_headers["Content-Type"].endswith("charset=utf-8"))
+            script = asset.decode("utf-8")
+            self.assertIn("正在运行离线基准", script)
+            self.assertNotIn("鑷姩", script)
 
     def test_api_get_routes_require_console_token(self) -> None:
         with TemporaryDirectory() as tmp:

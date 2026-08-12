@@ -9,6 +9,145 @@ body {
   background: #f6f8fb;
 }
 
+.console-shell {
+  width: min(1080px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 52px 0;
+}
+
+.console-header {
+  padding: 0 0 28px;
+  border-bottom: 1px solid #dce3ec;
+}
+
+.console-header h1 {
+  margin: 4px 0 10px;
+  font-size: 30px;
+}
+
+.console-header p,
+.console-card p,
+.console-card li {
+  line-height: 1.65;
+}
+
+.eyebrow {
+  color: #0b75c9 !important;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.console-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.console-card {
+  padding: 22px;
+  border: 1px solid #dce3ec;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.console-card h2 {
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.console-card.wide,
+.workflow-card {
+  grid-column: 1 / -1;
+}
+
+.workflow-card {
+  margin-top: 16px;
+}
+
+.status-list {
+  margin: 0 0 16px;
+}
+
+.status-list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 0;
+  border-bottom: 1px solid #edf1f5;
+}
+
+.status-list dt {
+  color: #607080;
+}
+
+.status-list dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.card-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+
+.report-list {
+  min-height: 48px;
+}
+
+.report-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #edf1f5;
+}
+
+.report-row span,
+.empty,
+.muted,
+.result {
+  color: #607080 !important;
+}
+
+button.primary {
+  color: #ffffff;
+  border-color: #1665d8;
+  background: #1665d8;
+}
+
+button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@media (max-width: 720px) {
+  .console-shell {
+    width: min(100% - 24px, 1080px);
+    padding: 28px 0;
+  }
+
+  .console-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .console-card.wide,
+  .workflow-card {
+    grid-column: auto;
+  }
+
+  .card-heading,
+  .report-row {
+    align-items: start;
+    flex-direction: column;
+  }
+}
+
 .topbar {
   display: flex;
   align-items: center;

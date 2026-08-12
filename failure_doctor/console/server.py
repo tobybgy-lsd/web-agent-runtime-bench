@@ -197,7 +197,6 @@ def _find_ocr_python() -> str:
         os.environ.get("RPA_OCR_PYTHON"),
         Path.cwd() / "OCR_Runtime" / ".venv" / "Scripts" / "python.exe",
         Path(sys.executable).resolve().parent / "OCR_Runtime" / ".venv" / "Scripts" / "python.exe",
-        Path("D:/新电脑环境恢复包/OCR_Runtime/.venv/Scripts/python.exe"),
         Path("D:/OCR_Runtime/.venv/Scripts/python.exe"),
     ]
     for candidate in candidates:
@@ -216,7 +215,6 @@ def _find_appium_python() -> str:
         shutil.which("py"),
         Path("C:/Users/Administrator/AppData/Local/Programs/Python/Python312/python.exe"),
         Path.cwd() / "Appium_Runtime" / ".venv" / "Scripts" / "python.exe",
-        Path("D:/新电脑环境恢复包/Appium_Runtime/.venv/Scripts/python.exe"),
     ]
     for candidate in candidates:
         if not candidate:
@@ -2419,6 +2417,8 @@ class ConsoleApp:
         if route.startswith("/static/"):
             asset = safe_join(STATIC_DIR, route.removeprefix("/static/"))
             content_type = mimetypes.guess_type(asset.name)[0] or "application/octet-stream"
+            if content_type.startswith("text/") or content_type in {"application/javascript", "application/json"}:
+                content_type = f"{content_type}; charset=utf-8"
             return 200, {"Content-Type": content_type, "Cache-Control": "no-store"}, asset.read_bytes()
         if route == "/api/status":
             return self.json_response(

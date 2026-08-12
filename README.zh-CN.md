@@ -171,7 +171,7 @@ failure-doctor benchmark run --suite public-safe --out .\benchmark_public
 failure-doctor benchmark compare --baseline .\benchmark_public --candidate .\benchmark_public --out .\benchmark_compare
 ```
 
-v4.3 鎶婄湡瀹炵敤鎴峰け璐ユ潗鏂欐敹闆嗗拰鍏叡 benchmark 鍙樻垚 public-safe 流程：先脱敏，再校验，再生成 issue pack 或 benchmark report。默认本地运行，不上传，不调用外部 API，不发布私有训练解法。
+v4.3 把真实用户失败材料收集和公共 benchmark 变成 public-safe 流程：先脱敏，再校验，再生成 issue pack 或 benchmark report。默认本地运行，不上传，不调用外部 API，不发布私有训练解法。
 
 ## v5.0 Stable API / Schema / Plugin ABI
 
